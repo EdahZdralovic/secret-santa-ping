@@ -1,1 +1,32 @@
 @import 'tailwindcss';
+
+:root {
+    --font-display: "Playfair Display", serif;
+    --font-body: "Inter", sans-serif;
+
+    --color-sage: #52655B;
+    --color-terracotta: #A6392E;
+    --color-forest: #1A362D;
+    --color-sand: #DCDACD;
+    --color-cream: #FFFDFA;
+    --color-white: #FFFFFF;
+    --color-ivory: #FBF7EE;
+
+    --color-page: var(--color-ivory);
+    --color-surface: var(--color-cream);
+    --color-text-primary: var(--color-forest);
+    --color-text-secondary: var(--color-sage);
+    --color-border: var(--color-sand);
+    --color-action: var(--color-terracotta);
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    background: var(--color-page);
+    color: var(--color-text-primary);
+}
+
+.font-display {
+    font-family: var(--font-display);
+}
