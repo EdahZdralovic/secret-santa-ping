@@ -1,9 +1,6 @@
 package com.secretsanta.config;
 
 import com.secretsanta.security.JwtFilter;
-import com.secretsanta.security.AuthRateLimitFilter;
-import java.time.Clock;
-import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -33,12 +30,6 @@ public class SecurityConfig{
 
    @Value("${app.frontend-url}")
    private String frontendUrl;
-
-   @Value("${app.auth.rate-limit.max-attempts:20}")
-   private int maxAuthAttempts;
-
-   @Value("${app.auth.rate-limit.window:PT1M}")
-   private Duration authAttemptWindow;
 
    @Bean
    public SecurityFilterChain securityFilterChain(
@@ -82,11 +73,6 @@ public class SecurityConfig{
          .addFilterBefore(
             jwtFilter,
             UsernamePasswordAuthenticationFilter.class
-         )
-
-         .addFilterBefore(
-            new AuthRateLimitFilter(Clock.systemUTC(), maxAuthAttempts, authAttemptWindow),
-            JwtFilter.class
          )
 
          .build();
