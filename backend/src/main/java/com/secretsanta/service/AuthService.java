@@ -1,43 +1,43 @@
 package com.secretsanta.service;
 
-import com.secretsanta.dto.LoginRequestDto;
-import com.secretsanta.dto.RegisterRequestDto;
-import com.secretsanta.dto.AuthResponse;
-import com.secretsanta.dto.UserResponseDto;
-import com.secretsanta.model.User;
-import com.secretsanta.model.enums.Role;
+import com.secretsanta.dto.request.LoginRequestDto;
+import com.secretsanta.dto.request.RegisterRequestDto;
+import com.secretsanta.dto.response.AuthResponse;
+import com.secretsanta.dto.response.UserResponseDto;
 import com.secretsanta.exception.InvalidCredentialsException;
 import com.secretsanta.exception.UserAlreadyExistsException;
+import com.secretsanta.model.User;
+import com.secretsanta.model.enums.Role;
 import com.secretsanta.repository.UserRepository;
-
 import com.secretsanta.security.JwtService;
+import com.secretsanta.validation.AuthRequestValidator;
 import lombok.RequiredArgsConstructor;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.secretsanta.validation.AuthRequestValidator;
-
-
 
 import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
-public class AuthService {
+public class AuthService{
 
    private final UserRepository userRepository;
    private final JwtService jwtService;
    private final PasswordEncoder passwordEncoder;
    private final AuthRequestValidator requestValidator;
 
+   private String normalizeEmail(String email){
+      return email.trim().toLowerCase(Locale.ROOT);
+   }
+
    @Transactional
-   public UserResponseDto register(RegisterRequestDto request) {
+   public UserResponseDto register(RegisterRequestDto request){
 
       requestValidator.validateRegistration(request);
       String email = normalizeEmail(request.email());
 
-      if (userRepository.existsByEmail(email)) {
+      if(userRepository.existsByEmail(email)){
          throw new UserAlreadyExistsException();
       }
 
@@ -57,18 +57,18 @@ public class AuthService {
       return toUserResponse(savedUser);
    }
 
-   public AuthResponse login(LoginRequestDto request) {
+   public AuthResponse login(LoginRequestDto request){
       requestValidator.validateLogin(request);
 
       User user = userRepository
          .findByEmail(normalizeEmail(request.email()))
          .orElseThrow(InvalidCredentialsException::new);
 
-      if (!user.isActive() ||
+      if(!user.isActive() ||
          !passwordEncoder.matches(
             request.password(),
             user.getPasswordHash()
-         )) {
+         )){
 
          throw new InvalidCredentialsException();
       }
@@ -84,7 +84,7 @@ public class AuthService {
       );
    }
 
-   private UserResponseDto toUserResponse(User user) {
+   private UserResponseDto toUserResponse(User user){
       return new UserResponseDto(
          user.getId(),
          user.getFirstName(),
@@ -94,7 +94,18 @@ public class AuthService {
       );
    }
 
-   private String normalizeEmail(String email) {
-      return email.trim().toLowerCase(Locale.ROOT);
+   @Transactional(readOnly = true)
+   public UserResponseDto getCurrentUser(String email){
+      User user = userRepository.findByEmail(email)
+         .filter(User::isActive)
+         .orElseThrow(InvalidCredentialsException::new);
+
+      return new UserResponseDto(
+         user.getId(),
+         user.getFirstName(),
+         user.getLastName(),
+         user.getEmail(),
+         user.getRole()
+      );
    }
 }

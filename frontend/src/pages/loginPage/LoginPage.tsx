@@ -7,7 +7,6 @@ export default function LoginPage() {
     <AuthLayout>
       <div className="space-y-6">
         <AuthPageIntro eyebrow="Your gift exchange" title="Welcome back" description="Log in to find your groups and see who you're shopping for." />
-        
         <LoginForm />
       </div>
     </AuthLayout>

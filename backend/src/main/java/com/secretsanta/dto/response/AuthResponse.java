@@ -1,4 +1,4 @@
-package com.secretsanta.dto;
+package com.secretsanta.dto.response;
 
 public record AuthResponse(
    String accessToken,

@@ -55,7 +55,9 @@ public class SecurityConfig{
                "/api/auth/login"
             ).permitAll()
 
-            .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+            .requestMatchers("/api/draws", "/api/draws/**")
+            .authenticated()
+
             .anyRequest().authenticated()
          )
 

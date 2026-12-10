@@ -11,6 +11,12 @@
     --color-cream: #FFFDFA;
     --color-white: #FFFFFF;
     --color-ivory: #FBF7EE;
+    --color-gold: #E8C58B;
+    --color-soft-gold: #F3E6CF;
+    --color-soft-green: #E3EDE4;
+    --color-soft-red: #F5E3DF;
+    --color-muted-gold: #DEC7A1;
+    --color-warm-surface: #FAF6EF;
 
     --color-page: var(--color-ivory);
     --color-surface: var(--color-cream);
