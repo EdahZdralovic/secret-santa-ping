@@ -1,7 +1,7 @@
 package com.secretsanta.validation;
 
-import com.secretsanta.dto.LoginRequestDto;
-import com.secretsanta.dto.RegisterRequestDto;
+import com.secretsanta.dto.request.LoginRequestDto;
+import com.secretsanta.dto.request.RegisterRequestDto;
 import com.secretsanta.exception.*;
 import com.secretsanta.util.StringConstants;
 import org.springframework.stereotype.Component;

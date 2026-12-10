@@ -23,3 +23,8 @@ export async function register(data: RegisterRequest) {
 export function logout() {
   clearAccessToken();
 }
+
+export async function getCurrentUser(): Promise<UserResponse> {
+  const response = await axiosInstance.get<UserResponse>(API_ROUTES.AUTH.ME);
+  return response.data;
+}

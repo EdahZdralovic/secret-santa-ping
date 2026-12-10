@@ -1,13 +1,14 @@
 import { useNavigate } from 'react-router-dom'
 import { logout } from '../../services/AuthServices'
 import ReusableButton from './ReusableButton.tsx'
+import { useAuth } from '../../context/AuthContext.tsx'
 
 export default function LogoutButton() {
   const navigate = useNavigate();
-  
+  const { signOut } = useAuth();
   const handleLogout = () => {
-    logout(); // Removes JWT from localStorage
-    navigate("/login", { replace: true }); // Redirects to login
+    signOut();
+    navigate("/login", { replace: true });
   };
   
   return (

@@ -6,6 +6,7 @@ import Input from "../ui/Input";
 import PasswordInput from "../ui/PasswordInput";
 import Button from "../button/ReusableButton.tsx";
 import { login } from "../../services/AuthServices";
+import { useAuth } from '../../context/AuthContext.tsx'
 
 export default function LoginForm() {
   const navigate = useNavigate();
@@ -14,18 +15,16 @@ export default function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { signIn } = useAuth();
   
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError("");
     setLoading(true);
-    
+
     try {
-      const response = await login({ email, password });
-      
-      console.log("Logged in:", response);
-      
-      navigate("/dashboard");
+      await signIn({ email, password });
+      navigate("/home", { replace: true });
       
     } catch (error) {
       if (axios.isAxiosError(error)) {

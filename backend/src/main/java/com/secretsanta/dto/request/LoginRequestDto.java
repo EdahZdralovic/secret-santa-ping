@@ -1,4 +1,4 @@
-package com.secretsanta.dto;
+package com.secretsanta.dto.request;
 
 public record LoginRequestDto(
    String email,

@@ -18,4 +18,17 @@ public final class StringConstants{
       "Invalid first name";
    public static final String INVALID_LAST_NAME =
       "Invalid last name";
+
+   public static final String DRAW_NOT_FOUND = "Group not found";
+   public static final String INVALID_GROUP_TITLE = "Invalid group title";
+   public static final String INVALID_BUDGET = "Invalid budget amount";
+   public static final String INVALID_LOCATION = "Invalid exchange location";
+   public static final String DRAW_ACCESS_DENIED = "You do not have access to this group";
+   public static final String DRAW_ALREADY_FINISHED = "This group has already been finished";
+   public static final String DRAW_NOT_GENERATED = "Generate the pairs before finishing";
+   public static final String NOT_ENOUGH_PARTICIPANTS = "At least two participants are required";
+
+   public static final String INVALID_PARTICIPANT_NAME = "Invalid participant name";
+   public static final String PARTICIPANT_ALREADY_EXISTS = "A participant with this email already exists";
+   public static final String PARTICIPANT_NOT_FOUND = "Participant not found";
 }

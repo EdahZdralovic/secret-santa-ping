@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 
@@ -27,8 +26,8 @@ public class SecretSantaDraw {
    @Column(columnDefinition = "TEXT")
    private String description;
 
-   @Column(precision = 10, scale = 2)
-   private BigDecimal budget;
+   @Column(name = "budget")
+   private Float budget;
 
    @Column(name = "exchange_date")
    private LocalDate exchangeDate;
@@ -46,6 +45,9 @@ public class SecretSantaDraw {
 
    @Column(name = "generated_at")
    private Instant generatedAt;
+
+   @Column(name = "finished_at")
+   private Instant finishedAt;
 
    @CreationTimestamp
    @Column(name = "created_at", nullable = false, updatable = false)
