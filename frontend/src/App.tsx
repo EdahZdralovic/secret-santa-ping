@@ -1,15 +1,17 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Route, Routes } from 'react-router-dom'
 
-import AppLayout from "./components/layout/AppLayout";
-
+import LoginPage from './pages/loginPage/LoginPage'
+import RegisterPage from './pages/registerPage/RegisterPage.tsx'
 
 function App() {
-    return (
-        <Routes>
-            <Route element={<AppLayout />}>
-            </Route>
-        </Routes>
-    );
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  )
 }
 
-export default App;
+export default App
