@@ -15,3 +15,9 @@ export const GROUP_BADGE_BASE_CLASSES = "rounded-full px-3 py-1 text-xs font-sem
 export const GROUP_BADGE_OWNER_CLASSES = "bg-[var(--color-soft-gold)]";
 export const GROUP_BADGE_MEMBER_CLASSES = "bg-[var(--color-soft-green)]";
 export const GROUP_METADATA_CLASSES = "flex flex-wrap items-center gap-4 text-sm text-[var(--color-text-secondary)]";
+
+export const GROUP_FORM_PANEL_CLASSES = "rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6";
+export const GROUP_FORM_INPUT_CLASSES = "w-full min-w-0 rounded-lg border border-[var(--color-border)] bg-[var(--color-input)] px-3 py-2.5 text-sm text-[var(--color-forest)] outline-none transition-colors focus:border-[var(--color-sage)] disabled:opacity-70";
+export const GROUP_FORM_LABEL_CLASSES = "block text-sm font-semibold text-[var(--color-forest)]";
+export const GROUP_FORM_STEP_CLASSES = "text-xs font-semibold uppercase tracking-widest text-[var(--color-action)]";
+export const GROUP_FORM_TITLE_CLASSES = "mt-1 font-display text-3xl text-[var(--color-forest)]";

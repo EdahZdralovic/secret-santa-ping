@@ -31,4 +31,11 @@ public final class StringConstants{
    public static final String INVALID_PARTICIPANT_NAME = "Invalid participant name";
    public static final String PARTICIPANT_ALREADY_EXISTS = "A participant with this email already exists";
    public static final String PARTICIPANT_NOT_FOUND = "Participant not found";
+
+   public static final String INVALID_VERIFICATION_CODE =
+      "Invalid or expired verification code";
+   public static final String VERIFICATION_RESEND_TOO_SOON =
+      "Please wait 60 seconds before requesting another email";
+   public static final String VERIFICATION_ATTEMPTS_EXCEEDED =
+      "Too many incorrect codes. Wait 15 minutes, then request a new code.";
 }
