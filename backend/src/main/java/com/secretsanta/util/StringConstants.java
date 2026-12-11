@@ -22,6 +22,7 @@ public final class StringConstants{
    public static final String DRAW_NOT_FOUND = "Group not found";
    public static final String INVALID_GROUP_TITLE = "Invalid group title";
    public static final String INVALID_BUDGET = "Invalid budget amount";
+   public static final String INVALID_EXCHANGE_DATE = "Exchange date cannot be in the past";
    public static final String INVALID_LOCATION = "Invalid exchange location";
    public static final String DRAW_ACCESS_DENIED = "You do not have access to this group";
    public static final String DRAW_ALREADY_FINISHED = "This group has already been finished";

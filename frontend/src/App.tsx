@@ -6,7 +6,8 @@ import HomePage from './pages/homePage/HomePage.tsx'
 import ProtectedRoute from './routes/ProtectedRoute.tsx'
 import CreateGroupPage from './pages/createGroupPage/CreateGroupPage.tsx'
 
-import VerifyEmailPage from './pages/VerifyEmailPage'
+import GroupDetailsPage from './pages/groupDetailsPage/GroupDetailsPage.tsx'
+import VerifyEmailPage from './pages/verifyEmailPage/VerifyEmailPage.tsx'
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/home" element={<HomePage />} />
+        <Route path="/groups/:groupId" element={<GroupDetailsPage />} />
         <Route path="/groups/new" element={<CreateGroupPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/login" replace />} />

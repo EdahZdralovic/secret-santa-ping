@@ -1,9 +1,9 @@
 import { ArrowLeft, MailCheck, ShieldCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import useEmailVerification from '../hooks/useEmailVerification'
-import { isVerificationCode } from '../helpers/EmailVerificationHelpers'
-import ReusableButton from '../components/button/ReusableButton'
+import { useAuth } from '../../context/AuthContext.tsx'
+import useEmailVerification from '../../hooks/useEmailVerification.ts'
+import { isVerificationCode } from '../../helpers/EmailVerificationHelpers.ts'
+import ReusableButton from '../../components/button/ReusableButton.tsx'
 
 export default function VerifyEmailPage() {
   const navigate = useNavigate()

@@ -8,6 +8,7 @@ import com.secretsanta.exception.InvalidEmailException;
 import com.secretsanta.exception.ConflictException;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import static com.secretsanta.util.StringConstants.*;
 
@@ -23,6 +24,10 @@ public final class DrawValidator {
          request.title().trim().length() > 150) {
 
          throw new InvalidRequestException(INVALID_GROUP_TITLE);
+      }
+
+      if (request.exchangeDate() != null && request.exchangeDate().isBefore(LocalDate.now())) {
+         throw new InvalidRequestException(INVALID_EXCHANGE_DATE);
       }
 
       if (request.budget() != null &&

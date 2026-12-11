@@ -10,6 +10,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import com.secretsanta.event.SecretSantaAssignmentEvent;
+import org.springframework.context.ApplicationEventPublisher;
+import org.mockito.ArgumentCaptor;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,7 +25,8 @@ class SecretSantaDrawServiceTest {
    private final SecretSantaParticipantRepository participants = mock(SecretSantaParticipantRepository.class);
    private final SecretSantaPairRepository pairs = mock(SecretSantaPairRepository.class);
    private final UserRepository users = mock(UserRepository.class);
-   private final SecretSantaDrawService service = new SecretSantaDrawService(draws, participants, pairs, users);
+   private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+   private final SecretSantaDrawService service = new SecretSantaDrawService(draws, participants, pairs, users, events);
    private User organizer;
    private SecretSantaDraw draw;
 
@@ -44,6 +49,7 @@ class SecretSantaDrawServiceTest {
       assertThat(result.title()).isEqualTo("Gift exchange");
       assertThat(result.budget()).isEqualTo(25.5f);
       assertThat(result.status()).isEqualTo(DrawStatus.DRAFT);
+      verifyNoInteractions(events);
       assertThat(result.isOrganizer()).isTrue();
    }
 
@@ -89,6 +95,7 @@ class SecretSantaDrawServiceTest {
       assertThat(result).extracting(pair -> pair.receiverId()).containsExactlyInAnyOrder(11L, 12L, 13L);
       assertThat(draw.getGeneratedAt()).isNotNull();
       assertThat(draw.getGeneratedBy()).isSameAs(organizer);
+      verifyNoInteractions(events);
       var order = inOrder(pairs);
       order.verify(pairs).deletePairsByDrawId(10L);
       order.verify(pairs).saveAll(any());
@@ -127,6 +134,7 @@ class SecretSantaDrawServiceTest {
       when(participants.findAllByDraw_Id(10L)).thenReturn(List.of(giver, receiver));
 
       var draftDetails = service.getDrawDetails(10L, "member@example.com");
+      assertThat(draftDetails.participants()).isEmpty();
       assertThat(draftDetails.myRecipient()).isNull();
       assertThat(draftDetails.pairs()).isEmpty();
       verifyNoInteractions(pairs);
@@ -140,9 +148,70 @@ class SecretSantaDrawServiceTest {
       var details = service.getDrawDetails(10L, "member@example.com");
       assertThat(details.myRecipient().id()).isEqualTo(12L);
       assertThat(details.myRecipient().email()).isNull();
-      assertThat(details.participants()).allSatisfy(person -> assertThat(person.email()).isNull());
+      assertThat(details.participants()).isEmpty();
       assertThat(details.pairs()).isEmpty();
       verify(pairs, never()).findAllByDraw_Id(any());
+   }
+
+   @Test
+   void rejectsPastExchangeDatesBeforeSaving() {
+      var request = new CreateDrawRequest("Exchange", null, null, LocalDate.now().minusDays(1), null);
+      assertThatThrownBy(() -> service.createDraw(request, organizer.getEmail()))
+         .isInstanceOf(InvalidRequestException.class)
+         .hasMessage("Exchange date cannot be in the past");
+      verifyNoInteractions(draws, events);
+   }
+
+   @Test
+   void acceptsTodayAndFutureDatesAndPreservesLocation() {
+      when(draws.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+      for (LocalDate date : List.of(LocalDate.now(), LocalDate.now().plusDays(1))) {
+         var result = service.createDraw(
+            new CreateDrawRequest("Exchange", null, null, date, " Office lounge "), organizer.getEmail());
+         assertThat(result.exchangeDate()).isEqualTo(date);
+         assertThat(result.placeOfExchange()).isEqualTo("Office lounge");
+      }
+   }
+
+   @Test
+   void finishingPublishesAnAssignmentForEveryParticipantOnlyOnce() {
+      var first = participant(11L);
+      first.setEmail("first@example.com");
+      var second = participant(12L);
+      second.setEmail("second@example.com");
+      var forward = new SecretSantaPair();
+      forward.setGiver(first);
+      forward.setReceiver(second);
+      var reverse = new SecretSantaPair();
+      reverse.setGiver(second);
+      reverse.setReceiver(first);
+      draw.setTitle("Winter exchange");
+      draw.setDescription("Bring a wrapped gift");
+      draw.setBudget(25f);
+      draw.setExchangeDate(LocalDate.now().plusDays(1));
+      draw.setPlaceOfExchange("Office lounge");
+      organizer.setFirstName("Test");
+      organizer.setLastName("Host");
+      when(participants.findAllByDraw_Id(10L)).thenReturn(List.of(first, second));
+      when(pairs.countByDraw_Id(10L)).thenReturn(2L);
+      when(pairs.findAllByDraw_Id(10L)).thenReturn(List.of(forward, reverse));
+
+      assertThatThrownBy(() -> service.finishDraw(10L, organizer.getEmail()))
+         .isInstanceOf(ConflictException.class);
+      verifyNoInteractions(events);
+      draw.setGeneratedAt(Instant.now());
+      service.finishDraw(10L, organizer.getEmail());
+      assertThatThrownBy(() -> service.finishDraw(10L, organizer.getEmail()))
+         .isInstanceOf(ConflictException.class);
+
+      var captured = ArgumentCaptor.forClass(SecretSantaAssignmentEvent.class);
+      verify(events, times(2)).publishEvent(captured.capture());
+      assertThat(captured.getAllValues()).containsExactly(
+         new SecretSantaAssignmentEvent(10L, first.getEmail(), first.getName(), second.getName(),
+            draw.getTitle(), draw.getDescription(), "Test Host", 25f, draw.getExchangeDate(), "Office lounge"),
+         new SecretSantaAssignmentEvent(10L, second.getEmail(), second.getName(), first.getName(),
+            draw.getTitle(), draw.getDescription(), "Test Host", 25f, draw.getExchangeDate(), "Office lounge")
+      );
    }
 
    private CreateDrawRequest request(String budget) {

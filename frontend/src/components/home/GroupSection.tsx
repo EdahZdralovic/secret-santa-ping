@@ -9,8 +9,8 @@ interface GroupSectionProps {
 export default function GroupSection({ groups, isOwner }: GroupSectionProps) {
   const title = isOwner ? 'Created by you' : 'Invited groups'
   const description = isOwner
-    ? 'Manage members and see every pairing.'
-    : 'See your own recipient and the member list.'
+    ? 'View members and see every pairing.'
+    : 'See your private assignment and exchange details.'
   const headerClasses = isOwner ? 'bg-[var(--color-soft-gold)]' : 'bg-[var(--color-soft-green)]'
   const emptyMessage = isOwner
     ? "You haven't created any groups yet."
