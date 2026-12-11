@@ -4,6 +4,8 @@ import com.secretsanta.exception.GlobalExceptionHandler;
 import com.secretsanta.repository.UserRepository;
 import com.secretsanta.security.JwtService;
 import com.secretsanta.service.AuthService;
+import com.secretsanta.service.ParticipantLinkService;
+import com.secretsanta.service.EmailVerificationService;
 import com.secretsanta.validation.AuthRequestValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,12 +21,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AuthControllerTest {
    private MockMvc mvc;
    private UserRepository users;
+   private EmailVerificationService emailVerificationService;
 
    @BeforeEach
    void setUp() {
       users = mock(UserRepository.class);
-      var service = new AuthService(users, new JwtService(), new BCryptPasswordEncoder(4), new AuthRequestValidator());
-      mvc = MockMvcBuilders.standaloneSetup(new AuthController(service))
+      emailVerificationService = mock(EmailVerificationService.class);
+      var service = new AuthService(
+         users,
+         new JwtService(),
+         new BCryptPasswordEncoder(4),
+         new AuthRequestValidator(),
+         mock(ParticipantLinkService.class),
+         emailVerificationService
+      );
+      mvc = MockMvcBuilders.standaloneSetup(new AuthController(service, emailVerificationService))
          .setControllerAdvice(new GlobalExceptionHandler()).build();
    }
 
@@ -67,5 +78,33 @@ class AuthControllerTest {
    void rejectsMalformedJson() throws Exception {
       mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("{"))
          .andExpect(status().isBadRequest());
+   }
+
+   @Test
+   void registrationRequestsCodeForNormalizedEmail() throws Exception {
+      when(users.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+      mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+         .content("{\"firstName\":\"Test\",\"lastName\":\"User\",\"email\":\"TEST@example.com\",\"password\":\"valid-password\"}"))
+         .andExpect(status().isCreated());
+      verify(emailVerificationService).requestVerification("test@example.com");
+   }
+
+   @Test
+   void verificationAcceptsCodeAndBindsItToAuthenticatedAccount() throws Exception {
+      var authentication = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+         "test@example.com", null, java.util.List.of());
+      mvc.perform(post("/api/auth/verify-email").principal(authentication)
+         .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"012345\"}"))
+         .andExpect(status().isNoContent());
+      verify(emailVerificationService).verifyEmail("test@example.com", "012345");
+   }
+
+   @Test
+   void resendUsesAuthenticatedAccount() throws Exception {
+      var authentication = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
+         "test@example.com", null, java.util.List.of());
+      mvc.perform(post("/api/auth/resend-verification").principal(authentication))
+         .andExpect(status().isNoContent());
+      verify(emailVerificationService).requestVerification("test@example.com");
    }
 }

@@ -26,6 +26,8 @@ public class AuthService{
    private final JwtService jwtService;
    private final PasswordEncoder passwordEncoder;
    private final AuthRequestValidator requestValidator;
+   private final ParticipantLinkService participantLinkService;
+   private final EmailVerificationService emailVerificationService;
 
    private String normalizeEmail(String email){
       return email.trim().toLowerCase(Locale.ROOT);
@@ -53,7 +55,7 @@ public class AuthService{
       user.setActive(true);
 
       User savedUser = userRepository.save(user);
-
+      emailVerificationService.requestVerification(savedUser.getEmail());
       return toUserResponse(savedUser);
    }
 
@@ -72,7 +74,7 @@ public class AuthService{
 
          throw new InvalidCredentialsException();
       }
-
+      participantLinkService.linkParticipants(user);
       String accessToken = jwtService.generateAccessToken(
          user.getEmail(),
          user.getRole()
@@ -90,7 +92,8 @@ public class AuthService{
          user.getFirstName(),
          user.getLastName(),
          user.getEmail(),
-         user.getRole()
+         user.getRole(),
+         user.isEmailVerified()
       );
    }
 
@@ -105,7 +108,8 @@ public class AuthService{
          user.getFirstName(),
          user.getLastName(),
          user.getEmail(),
-         user.getRole()
+         user.getRole(),
+         user.isEmailVerified()
       );
    }
 }

@@ -43,6 +43,21 @@ public class User {
    @Column(name = "is_email_verified", nullable = false)
    private boolean emailVerified = false;
 
+   @Column(name = "email_verification_code_hash", length = 100)
+   private String emailVerificationCodeHash;
+
+   @Column(name = "email_verification_failed_attempts", nullable = false)
+   private int emailVerificationFailedAttempts;
+
+   @Column(name = "email_verification_locked_until")
+   private Instant emailVerificationLockedUntil;
+
+   @Column(name = "email_verification_expires_at")
+   private Instant emailVerificationExpiresAt;
+
+   @Column(name = "email_verification_requested_at")
+   private Instant emailVerificationRequestedAt;
+
    @CreationTimestamp
    @Column(name = "created_at", nullable = false, updatable = false)
    private Instant createdAt;

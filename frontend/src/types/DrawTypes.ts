@@ -52,3 +52,15 @@ export interface DrawDetailsResponse {
   pairs: PairResponse[];
   myRecipient: ParticipantResponse | null;
 }
+
+export interface ExchangeFormValues {
+  title: string;
+  exchangeDate: string;
+  budget: string;
+}
+
+export interface ParticipantFormRow {
+  id: number;
+  name: string;
+  email: string;
+}

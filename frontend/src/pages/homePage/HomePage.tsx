@@ -10,6 +10,8 @@ import GroupSection from '../../components/home/GroupSection.tsx'
 import MainLayout from '../../components/layout/MainLayout.tsx'
 import WelcomeBanner from '../../components/home/WelcomeBanner.tsx'
 
+import EmailVerificationBanner from '../../components/auth/EmailVerificationBanner'
+
 export default function HomePage() {
   const navigate = useNavigate()
   const { user } = useAuth()
@@ -58,6 +60,7 @@ export default function HomePage() {
   return (
     <MainLayout fullName={`${user.firstName} ${user.lastName}`}>
       <WelcomeBanner firstName={user.firstName} />
+      {!user.emailVerified && <EmailVerificationBanner />}
       <section className="mt-8">
         <div className="mb-5 flex flex-col justify-between gap-4 md:flex-row md:items-center">
           <div>
