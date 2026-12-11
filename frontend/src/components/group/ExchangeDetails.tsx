@@ -1,3 +1,4 @@
+import { todayDate } from '../../helpers/DrawHelpers'
 import type { ExchangeFormValues } from '../../types/DrawTypes'
 
 import {
@@ -38,6 +39,7 @@ export default function ExchangeDetails({ values, onChange, disabled }: Exchange
           <input
             className={`${GROUP_FORM_INPUT_CLASSES} mt-2`}
             type="date"
+            min={todayDate()}
             value={values.exchangeDate}
             onChange={(e) => onChange({ ...values, exchangeDate: e.target.value })}
           />
@@ -61,6 +63,17 @@ export default function ExchangeDetails({ values, onChange, disabled }: Exchange
               USD
             </span>
           </div>
+        </label>
+        <label className={`${GROUP_FORM_LABEL_CLASSES} sm:col-span-3`}>
+          Exchange location
+          <input
+            className={`${GROUP_FORM_INPUT_CLASSES} mt-2`}
+            type="text"
+            placeholder="Office lounge, 2nd floor"
+            value={values.placeOfExchange}
+            onChange={(e) => onChange({ ...values, placeOfExchange: e.target.value })}
+            maxLength={255}
+          />
         </label>
       </fieldset>
     </section>

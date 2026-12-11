@@ -1,6 +1,8 @@
 package com.secretsanta.service;
 
 import com.secretsanta.model.*;
+import com.secretsanta.event.SecretSantaAssignmentEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import com.secretsanta.repository.*;
 import com.secretsanta.dto.request.*;
 import com.secretsanta.dto.response.*;
@@ -33,6 +35,7 @@ public class SecretSantaDrawService {
    private final SecretSantaParticipantRepository participantRepository;
    private final SecretSantaPairRepository pairRepository;
    private final UserRepository userRepository;
+   private final ApplicationEventPublisher eventPublisher;
 
    @Transactional
    public DrawResponse createDraw(CreateDrawRequest request, String email) {
@@ -47,7 +50,8 @@ public class SecretSantaDrawService {
       draw.setDescription(request.description());
       draw.setBudget(request.budget());
       draw.setExchangeDate(request.exchangeDate());
-      draw.setPlaceOfExchange(request.placeOfExchange());
+      draw.setPlaceOfExchange(request.placeOfExchange() == null || request.placeOfExchange().isBlank()
+         ? null : request.placeOfExchange().trim());
       draw.setCreatedBy(user);
 
       SecretSantaDraw saved = drawRepository.save(draw);
@@ -169,6 +173,21 @@ public class SecretSantaDrawService {
 
       draw.setFinishedAt(Instant.now());
 
+      for (SecretSantaPair pair : pairRepository.findAllByDraw_Id(drawId)) {
+         eventPublisher.publishEvent(new SecretSantaAssignmentEvent(
+            draw.getId(),
+            pair.getGiver().getEmail(),
+            pair.getGiver().getName(),
+            pair.getReceiver().getName(),
+            draw.getTitle(),
+            draw.getDescription(),
+            organizer.getFirstName() + " " + organizer.getLastName(),
+            draw.getBudget(),
+            draw.getExchangeDate(),
+            draw.getPlaceOfExchange()
+         ));
+      }
+
       return toDrawResponse(draw, organizer, participants);
    }
 
@@ -215,13 +234,23 @@ public class SecretSantaDrawService {
       boolean organizer = isOrganizer(draw, user);
       boolean member = isParticipant(participants, user);
 
+      Long currentParticipantId = findParticipantId(
+         participants,
+         user.getId()
+      );
+
+      Long organizerParticipantId = findParticipantId(
+         participants,
+         draw.getCreatedBy().getId()
+      );
+
       if (!organizer && !member) {
          throw new ForbiddenOperationException(DRAW_ACCESS_DENIED);
       }
 
-      List<ParticipantResponse> participantResponses = participants.stream()
-         .map(participant -> toParticipantResponse(participant, organizer))
-         .toList();
+      List<ParticipantResponse> participantResponses = organizer ? participants.stream()
+         .map(participant -> toParticipantResponse(participant, true))
+         .toList() : List.of();
 
       List<PairResponse> pairs = List.of();
       ParticipantResponse myRecipient = null;
@@ -245,7 +274,9 @@ public class SecretSantaDrawService {
          toDrawResponse(draw, user, participants),
          participantResponses,
          pairs,
-         myRecipient
+         myRecipient,
+         organizerParticipantId,
+         currentParticipantId
       );
    }
 
@@ -274,5 +305,17 @@ public class SecretSantaDrawService {
       pairRepository.deletePairsByDrawId(draw.getId());
       draw.setGeneratedAt(null);
       draw.setGeneratedBy(null);
+   }
+
+   private Long findParticipantId(
+      List<SecretSantaParticipant> participants,
+      Long userId
+   ) {
+      return participants.stream()
+         .filter(p -> p.getUser() != null)
+         .filter(p -> p.getUser().getId().equals(userId))
+         .map(SecretSantaParticipant::getId)
+         .findFirst()
+         .orElse(null);
    }
 }

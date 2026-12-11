@@ -22,6 +22,7 @@ export default function useCreateGroup() {
     title: '',
     exchangeDate: '',
     budget: '',
+    placeOfExchange: '',
   })
   const [participants, setParticipants] = useState<ParticipantFormRow[]>(() =>
     user

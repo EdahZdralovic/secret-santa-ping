@@ -21,3 +21,10 @@ export const GROUP_FORM_INPUT_CLASSES = "w-full min-w-0 rounded-lg border border
 export const GROUP_FORM_LABEL_CLASSES = "block text-sm font-semibold text-[var(--color-forest)]";
 export const GROUP_FORM_STEP_CLASSES = "text-xs font-semibold uppercase tracking-widest text-[var(--color-action)]";
 export const GROUP_FORM_TITLE_CLASSES = "mt-1 font-display text-3xl text-[var(--color-forest)]";
+
+export const GROUP_DETAILS_PANEL_CLASSES = "rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]";
+export const GROUP_DETAILS_TITLE_CLASSES = "font-display text-2xl text-[var(--color-forest)]";
+export const GROUP_ROLE_BADGE_CLASSES = "inline-flex items-center rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--color-forest)]";
+export const MEMBER_BADGE_CLASSES = "rounded-full px-2.5 py-1 text-xs font-medium text-[var(--color-forest)]";
+export const GROUP_DETAILS_ROW_CLASSES = "flex items-start justify-between gap-4 text-sm";
+export const GROUP_BACK_LINK_CLASSES = "inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-action)] hover:underline";

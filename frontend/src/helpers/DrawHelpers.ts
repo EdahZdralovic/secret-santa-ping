@@ -2,8 +2,15 @@ import type {
   AddParticipantRequest,
   CreateDrawRequest,
   ExchangeFormValues,
+  PairingRow,
+  PairResponse,
   ParticipantFormRow,
 } from '../types/DrawTypes'
+
+export function todayDate(): string {
+  const today = new Date()
+  return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+}
 
 export function normalizeParticipants(participants: ParticipantFormRow[]): AddParticipantRequest[] {
   return participants.map((participant) => ({
@@ -20,6 +27,12 @@ export function validateGroup(
   
   if (!details.title.trim()) {
     return 'Group name is required.'
+  }
+  if (details.exchangeDate && details.exchangeDate < todayDate()) {
+    return 'Exchange date cannot be in the past.'
+  }
+  if (details.placeOfExchange.trim().length > 255) {
+    return 'Exchange location must not exceed 255 characters.'
   }
   if (participants.length < 2) {
     return 'At least two participants are required.'
@@ -45,6 +58,35 @@ export function toCreateDrawRequest(details: ExchangeFormValues): CreateDrawRequ
     description: null,
     exchangeDate: details.exchangeDate || null,
     budget: details.budget === '' ? null : Number(details.budget),
-    placeOfExchange: null,
+    placeOfExchange: details.placeOfExchange.trim() || null,
   }
+}
+
+export function formatExchangeDate(date: string | null): string {
+  if (!date) return "Not specified";
+  
+  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric"
+  });
+}
+
+export function formatBudget(budget: number | null): string {
+  if (budget === null) return "Not specified";
+  
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 0
+  }).format(budget);
+}
+
+export function toPairingRows(pairs: PairResponse[]): PairingRow[] {
+  return pairs.map((pair) => ({
+    id: pair.giverId,
+    giver: pair.giverName,
+    recipient: pair.receiverName,
+  }))
 }

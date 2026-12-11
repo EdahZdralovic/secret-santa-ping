@@ -6,5 +6,7 @@ public record DrawDetailsResponse(
    DrawResponse draw,
    List<ParticipantResponse> participants,
    List<PairResponse> pairs,
-   ParticipantResponse myRecipient
+   ParticipantResponse myRecipient,
+   Long currentParticipantId,
+   Long organizerParticipantId
 ) {}

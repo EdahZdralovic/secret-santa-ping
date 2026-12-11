@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
+import BackToGroups from '../../components/group/BackToGroups'
 import useCreateGroup from '../../hooks/useCreateGroup.ts'
 import MainLayout from '../../components/layout/MainLayout.tsx'
 import ExchangeDetails from '../../components/group/ExchangeDetails.tsx'
@@ -29,13 +28,7 @@ export default function CreateGroupPage() {
 
   return (
     <MainLayout fullName={`${user.firstName} ${user.lastName}`}>
-      <Link
-        to="/home"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-action)] hover:underline"
-      >
-        <ArrowLeft size={16} />
-        Back to my groups
-      </Link>
+      <BackToGroups />
 
       <div className="mt-4 flex items-center gap-4">
         <h1 className="font-display text-4xl text-[var(--color-forest)] md:text-5xl">

@@ -51,16 +51,25 @@ export interface DrawDetailsResponse {
   participants: ParticipantResponse[];
   pairs: PairResponse[];
   myRecipient: ParticipantResponse | null;
+  currentParticipantId: number | null;
+  organizerParticipantId: number | null;
 }
 
 export interface ExchangeFormValues {
   title: string;
   exchangeDate: string;
   budget: string;
+  placeOfExchange: string;
 }
 
 export interface ParticipantFormRow {
   id: number;
   name: string;
   email: string;
+}
+
+export interface PairingRow {
+  id: number
+  giver: string
+  recipient: string
 }

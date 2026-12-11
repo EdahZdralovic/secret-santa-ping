@@ -41,7 +41,7 @@ export default function GroupCard({ group, isOwner }: GroupCardProps) {
     : 'Date not set'
 
   return (
-    <article className={`${GROUP_CARD_BASE_CLASSES} ${cardClasses}`}>
+    <article className={`relative ${GROUP_CARD_BASE_CLASSES} ${cardClasses} focus-within:ring-2`}>
       <div className="mb-4 flex items-center justify-between">
         <div className={`${GROUP_ICON_BASE_CLASSES} ${iconClasses}`}>
           <GroupIcon size={22} />
@@ -76,7 +76,8 @@ export default function GroupCard({ group, isOwner }: GroupCardProps) {
         </span>
         <Link
           to={`/groups/${group.id}`}
-          className="text-sm font-semibold text-[var(--color-action)] hover:underline"
+          aria-label={`Open ${group.title}`}
+          className="text-sm font-semibold text-[var(--color-action)] after:absolute after:inset-0 after:rounded-2xl hover:underline"
         >
           {isOwner ? 'Manage group' : isFinished ? 'View my recipient' : 'View group'}
         </Link>
