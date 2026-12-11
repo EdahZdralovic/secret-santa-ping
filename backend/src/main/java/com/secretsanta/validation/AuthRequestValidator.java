@@ -6,14 +6,12 @@ import com.secretsanta.exception.*;
 import com.secretsanta.util.StringConstants;
 import org.springframework.stereotype.Component;
 
-import java.nio.charset.StandardCharsets;
-import java.util.regex.Pattern;
+import static com.secretsanta.util.ValidationUtils.exceedsPasswordLimit;
+import static com.secretsanta.util.ValidationUtils.isValidEmail;
+import static com.secretsanta.util.ValidationUtils.isValidPassword;
 
 @Component
 public class AuthRequestValidator {
-
-   private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
-   private static final int MAX_PASSWORD_BYTES = 72;
 
    public void validateRegistration(RegisterRequestDto request) {
       if (request == null) {
@@ -22,8 +20,8 @@ public class AuthRequestValidator {
       validateName(request.firstName(), StringConstants.INVALID_FIRST_NAME);
       validateName(request.lastName(), StringConstants.INVALID_LAST_NAME);
       validateEmail(request.email());
-      String password = request.password();
-      if (password == null || password.isBlank() || password.length() < 8 || exceedsPasswordLimit(password)) {
+
+      if (!isValidPassword(request.password())) {
          throw new InvalidPasswordException();
       }
    }
@@ -45,12 +43,8 @@ public class AuthRequestValidator {
    }
 
    private void validateEmail(String email) {
-      if (email == null || email.trim().length() > 150 || !EMAIL.matcher(email.trim()).matches()) {
+      if (!isValidEmail(email)) {
          throw new InvalidEmailException();
       }
-   }
-
-   private boolean exceedsPasswordLimit(String password) {
-      return password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES;
    }
 }

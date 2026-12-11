@@ -1,3 +1,4 @@
+import { isValidEmail, normalizeEmail } from './ValidationHelpers'
 import type {
   AddParticipantRequest,
   CreateDrawRequest,
@@ -15,7 +16,7 @@ export function todayDate(): string {
 export function normalizeParticipants(participants: ParticipantFormRow[]): AddParticipantRequest[] {
   return participants.map((participant) => ({
     name: participant.name.trim(),
-    email: participant.email.trim().toLowerCase(),
+    email: normalizeEmail(participant.email),
   }))
 }
 
@@ -39,6 +40,10 @@ export function validateGroup(
   }
   if (participants.some((p) => !p.name || !p.email)) {
     return 'All participant fields must be completed.'
+  }
+  const invalidParticipant = participants.find(person => !isValidEmail(person.email))
+  if (invalidParticipant) {
+    return `Invalid email address for ${invalidParticipant.name}.`
   }
   if (uniqueEmails.size !== participants.length) {
     return 'Participants must have unique email addresses.'

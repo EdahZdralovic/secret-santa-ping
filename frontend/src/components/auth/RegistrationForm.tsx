@@ -1,3 +1,6 @@
+import EmailInput from '../ui/EmailInput'
+import { isValidEmail, normalizeEmail, isValidPassword } from '../../helpers/ValidationHelpers'
+import { INVALID_EMAIL, INVALID_PASSWORD } from '../../assets/constants/StringConstants'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getErrorMessage } from '../../helpers/ErrorHelpers'
@@ -16,6 +19,7 @@ export default function RegisterForm() {
   const [lastName, setLastName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [passwordTouched, setPasswordTouched] = useState(false)
   const [confirmPassword, setConfirmPassword] = useState('')
 
   const [error, setError] = useState('')
@@ -25,6 +29,14 @@ export default function RegisterForm() {
     e.preventDefault()
     if (loading) return
     setError('')
+    if (!isValidEmail(email)) {
+      setError(INVALID_EMAIL)
+      return
+    }
+    if (!isValidPassword(password)) {
+      setError(INVALID_PASSWORD)
+      return
+    }
 
     if (password !== confirmPassword) {
       setError('Passwords do not match.')
@@ -37,12 +49,12 @@ export default function RegisterForm() {
       await register({
         firstName,
         lastName,
-        email,
+        email: normalizeEmail(email),
         password,
       })
 
       try {
-        await signIn({ email, password })
+        await signIn({ email: normalizeEmail(email), password })
       } catch {
         // Registration succeeded; allow login recovery without submitting it again.
         navigate('/login', {
@@ -67,19 +79,15 @@ export default function RegisterForm() {
         <Input label="Last name" placeholder="Smith" value={lastName} onChange={setLastName} />
       </div>
 
-      <Input
-        label="Email address"
-        type="email"
-        placeholder="you@example.com"
-        value={email}
-        onChange={setEmail}
-      />
+      <EmailInput value={email} onChange={setEmail} />
 
       <PasswordInput
         label="Password"
         placeholder="Create a password"
         value={password}
         onChange={setPassword}
+        onBlur={() => setPasswordTouched(true)}
+        error={passwordTouched && !isValidPassword(password) ? INVALID_PASSWORD : undefined}
       />
 
       <PasswordInput
@@ -89,7 +97,7 @@ export default function RegisterForm() {
         onChange={setConfirmPassword}
       />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
       <ReusableButton type="submit" fullWidth isLoading={loading}>
         Create account →

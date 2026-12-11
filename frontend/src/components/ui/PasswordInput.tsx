@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 
 interface PasswordInputProps {
   label: string;
@@ -6,20 +6,26 @@ interface PasswordInputProps {
   value: string;
   onChange: (value: string) => void;
   error?: string;
+  onBlur?: () => void;
 }
 
-export default function PasswordInput({ label, placeholder, value, onChange, error }: PasswordInputProps) {
+export default function PasswordInput({ label, placeholder, value, onChange, onBlur, error }: PasswordInputProps) {
+  const id = useId();
   const [visible, setVisible] = useState(false);
   
   return (
     <div className="w-full space-y-2">
-      <label className="block text-sm font-semibold text-[var(--color-text-primary)]">
+      <label htmlFor={id} className="block text-sm font-semibold text-[var(--color-text-primary)]">
         {label}
       </label>
       
       <div className="relative">
         <input
           type={visible ? "text" : "password"}
+          id={id}
+          onBlur={onBlur}
+          aria-invalid={!!error}
+          aria-describedby={error ? id + '-error' : undefined}
           placeholder={placeholder}
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -35,7 +41,7 @@ export default function PasswordInput({ label, placeholder, value, onChange, err
         </button>
       </div>
       
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p id={id + "-error"} role="status" className="text-xs text-red-600">{error}</p>}
     </div>
   );
 }

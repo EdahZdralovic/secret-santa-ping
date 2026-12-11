@@ -13,7 +13,7 @@ public final class StringConstants{
    public static final String INVALID_EMAIL =
       "Invalid email address";
    public static final String INVALID_PASSWORD =
-      "Password must contain at least 8 characters and must not exceed 72 bytes";
+      "Use 8–64 characters including uppercase, lowercase, a number and a special character (maximum 72 UTF-8 bytes).";
    public static final String INVALID_FIRST_NAME =
       "Invalid first name";
    public static final String INVALID_LAST_NAME =

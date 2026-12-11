@@ -1,9 +1,11 @@
+import EmailInput from '../ui/EmailInput'
+import { isValidEmail, normalizeEmail } from '../../helpers/ValidationHelpers'
+import { INVALID_EMAIL } from '../../assets/constants/StringConstants'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useLocation, Link } from 'react-router-dom'
 import { getErrorMessage } from '../../helpers/ErrorHelpers'
 import { getLoginDestination } from '../../helpers/EmailVerificationHelpers'
 
-import Input from '../ui/Input'
 import PasswordInput from '../ui/PasswordInput'
 import Button from '../button/ReusableButton.tsx'
 import { useAuth } from '../../context/AuthContext.tsx'
@@ -21,10 +23,14 @@ export default function LoginForm() {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError('')
+    if (!isValidEmail(email)) {
+      setError(INVALID_EMAIL)
+      return
+    }
     setLoading(true)
 
     try {
-      await signIn({ email, password })
+      await signIn({ email: normalizeEmail(email), password })
       navigate(getLoginDestination(location.state?.verifyEmail), { replace: true })
     } catch (error) {
       setError(getErrorMessage(error, 'Invalid email or password.'))
@@ -43,13 +49,7 @@ export default function LoginForm() {
           Account created. Check your email for a verification code, then log in to enter it.
         </p>
       )}
-      <Input
-        label="Email address"
-        type="email"
-        placeholder="you@example.com"
-        value={email}
-        onChange={setEmail}
-      />
+      <EmailInput value={email} onChange={setEmail} />
 
       <PasswordInput
         label="Password"
@@ -67,7 +67,7 @@ export default function LoginForm() {
         </Link>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
       <Button type="submit" fullWidth isLoading={loading}>
         Log in →

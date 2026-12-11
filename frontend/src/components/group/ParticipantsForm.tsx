@@ -1,3 +1,4 @@
+import EmailInput from '../ui/EmailInput'
 import { Plus, Trash2 } from 'lucide-react'
 
 import ReusableButton from '../button/ReusableButton'
@@ -67,16 +68,10 @@ export default function ParticipantsForm({
                 </span>
               )}
             </div>
-            <input
-              className={`${GROUP_FORM_INPUT_CLASSES} col-start-1 sm:col-start-auto`}
-              type="email"
-              aria-label="Participant email"
-              placeholder="name@example.com"
-              value={participant.email}
-              onChange={(e) => onChange(participant.id, 'email', e.target.value)}
-              required
-              maxLength={150}
-            />
+            <div className="col-start-1 sm:col-start-auto">
+              <EmailInput compact label="Participant email" placeholder="name@example.com"
+                value={participant.email} onChange={value => onChange(participant.id, 'email', value)} />
+            </div>
             <button
               type="button"
               aria-label={`Remove ${participant.name || 'participant'}`}
