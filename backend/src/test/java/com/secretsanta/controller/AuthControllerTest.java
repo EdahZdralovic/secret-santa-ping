@@ -50,7 +50,7 @@ class AuthControllerTest {
 
    @Test
    void rejectsInvalidRegistrationAndMultibytePasswords() throws Exception {
-      for (String password : new String[]{"", "short", "é".repeat(35) + "Aa1!", "abcdefgh!", "ABCDEFG1!", "MissingNumber!", "MissingSymbol1", "Aa1!" + "a".repeat(61)}) {
+      for (String password : new String[]{"", "abcdef1", "abcdefgh", "12345678", "1234567!", "é".repeat(36) + "1"}) {
          mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
             .content("{\"firstName\":\"Test\",\"lastName\":\"User\",\"email\":\"test@example.com\",\"password\":\"" + password + "\"}"))
             .andExpect(status().isBadRequest());
@@ -63,7 +63,7 @@ class AuthControllerTest {
       for (String email : new String[]{"alex@gmail", "a b@example.com", "a".repeat(150) + "@example.com"}) {
          for (String endpoint : new String[]{"login", "register"}) {
             var body = """
-               {"firstName":"Test","lastName":"User","email":"%s","password":"Valid-pass1"}
+               {"firstName":"Test","lastName":"User","email":"%s","password":"abcdefg1"}
                """.formatted(email);
             mvc.perform(post("/api/auth/" + endpoint).contentType(MediaType.APPLICATION_JSON).content(body))
                .andExpect(status().isBadRequest());
@@ -84,7 +84,7 @@ class AuthControllerTest {
    void returnsConflictForDuplicateEmail() throws Exception {
       when(users.existsByEmail("test@example.com")).thenReturn(true);
       mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
-         .content("{\"firstName\":\"Test\",\"lastName\":\"User\",\"email\":\"TEST@example.com\",\"password\":\"Valid-pass1\"}"))
+         .content("{\"firstName\":\"Test\",\"lastName\":\"User\",\"email\":\"TEST@example.com\",\"password\":\"abcdefg1\"}"))
          .andExpect(status().isConflict());
       verify(users, never()).save(any());
    }
@@ -99,7 +99,7 @@ class AuthControllerTest {
    void registrationRequestsCodeForNormalizedEmail() throws Exception {
       when(users.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
       mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
-         .content("{\"firstName\":\"Test\",\"lastName\":\"User\",\"email\":\"TEST@example.com\",\"password\":\"Valid-pass1\"}"))
+         .content("{\"firstName\":\"Test\",\"lastName\":\"User\",\"email\":\"TEST@example.com\",\"password\":\"abcdefg1\"}"))
          .andExpect(status().isCreated());
       verify(emailVerificationService).requestVerification("test@example.com");
    }

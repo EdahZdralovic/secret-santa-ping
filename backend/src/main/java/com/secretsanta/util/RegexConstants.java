@@ -9,7 +9,5 @@ public final class RegexConstants {
       Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", Pattern.UNICODE_CHARACTER_CLASS);
 
    public static final Pattern PASSWORD_PATTERN =
-      Pattern.compile(
-         "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\\s]).{8,64}$", Pattern.UNICODE_CHARACTER_CLASS
-      );
+      Pattern.compile("^(?=.*\\p{L})(?=.*[0-9]).{8,}$", Pattern.DOTALL);
 }
