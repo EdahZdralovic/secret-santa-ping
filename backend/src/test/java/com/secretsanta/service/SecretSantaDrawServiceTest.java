@@ -73,6 +73,15 @@ class SecretSantaDrawServiceTest {
    }
 
    @Test
+   void rejectsInvalidParticipantEmailsBeforeChangingTheDraw() {
+      for (String email : List.of("alex@gmail", "two@@example.com", "a".repeat(150) + "@example.com")) {
+         assertThatThrownBy(() -> service.addParticipant(10L, new AddParticipantRequest("Guest", email), organizer.getEmail()))
+            .isInstanceOf(InvalidEmailException.class);
+      }
+      verifyNoInteractions(pairs, participants);
+   }
+
+   @Test
    void addingParticipantResetsGeneratedPairsAndNormalizesEmail() {
       draw.setGeneratedAt(Instant.now());
       draw.setGeneratedBy(organizer);

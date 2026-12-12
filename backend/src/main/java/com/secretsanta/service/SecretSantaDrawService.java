@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+import static com.secretsanta.util.ValidationUtils.normalizeEmail;
 
 import static com.secretsanta.mapper.DrawMapper.*;
 import static com.secretsanta.util.DrawUtils.*;
@@ -73,7 +73,7 @@ public class SecretSantaDrawService {
       validateParticipant(request);
 
       String participantEmail =
-         request.email().trim().toLowerCase(Locale.ROOT);
+         normalizeEmail(request.email());
 
       if (participantRepository.existsByDraw_IdAndEmail(drawId, participantEmail)) {
          throw new ConflictException(PARTICIPANT_ALREADY_EXISTS);
@@ -285,7 +285,7 @@ public class SecretSantaDrawService {
          throw new InvalidCredentialsException();
       }
 
-      return userRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT))
+      return userRepository.findByEmail(normalizeEmail(email))
          .filter(User::isActive)
          .orElseThrow(InvalidCredentialsException::new);
    }

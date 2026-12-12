@@ -56,10 +56,7 @@ public final class DrawValidator {
          throw new InvalidRequestException(INVALID_PARTICIPANT_NAME);
       }
 
-      if (request.email() == null ||
-         request.email().trim().length() > 150 ||
-         !request.email().trim().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-
+      if (!ValidationUtils.isValidEmail(request.email())) {
          throw new InvalidEmailException();
       }
    }

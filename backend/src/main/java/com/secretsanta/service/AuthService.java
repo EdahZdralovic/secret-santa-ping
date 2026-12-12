@@ -16,7 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Locale;
+import static com.secretsanta.util.ValidationUtils.normalizeEmail;
 
 @Service
 @RequiredArgsConstructor
@@ -28,10 +28,6 @@ public class AuthService{
    private final AuthRequestValidator requestValidator;
    private final ParticipantLinkService participantLinkService;
    private final EmailVerificationService emailVerificationService;
-
-   private String normalizeEmail(String email){
-      return email.trim().toLowerCase(Locale.ROOT);
-   }
 
    @Transactional
    public UserResponseDto register(RegisterRequestDto request){
