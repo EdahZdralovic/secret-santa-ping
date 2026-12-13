@@ -7,7 +7,6 @@ import com.secretsanta.dto.response.UserResponseDto;
 import com.secretsanta.exception.InvalidCredentialsException;
 import com.secretsanta.exception.UserAlreadyExistsException;
 import com.secretsanta.model.User;
-import com.secretsanta.model.enums.Role;
 import com.secretsanta.repository.UserRepository;
 import com.secretsanta.security.JwtService;
 import com.secretsanta.validation.AuthRequestValidator;
@@ -47,7 +46,6 @@ public class AuthService{
       user.setPasswordHash(
          passwordEncoder.encode(request.password())
       );
-      user.setRole(Role.EMPLOYEE);
       user.setActive(true);
 
       User savedUser = userRepository.save(user);

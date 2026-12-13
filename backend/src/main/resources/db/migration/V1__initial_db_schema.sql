@@ -5,7 +5,7 @@ CREATE TABLE users
     last_name                          VARCHAR(100) NOT NULL,
     email                              VARCHAR(150) NOT NULL UNIQUE,
     password_hash                      VARCHAR(255) NOT NULL,
-    role                               VARCHAR(20)  NOT NULL DEFAULT 'EMPLOYEE',
+    role                               VARCHAR(20)  NOT NULL DEFAULT 'USER',
     is_active                          BOOLEAN      NOT NULL DEFAULT TRUE,
     is_email_verified                  BOOLEAN      NOT NULL DEFAULT FALSE,
     email_verification_code_hash       VARCHAR(100),
@@ -16,7 +16,7 @@ CREATE TABLE users
     created_at                         TIMESTAMPTZ  NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at                         TIMESTAMPTZ,
     CONSTRAINT chk_user_role
-        CHECK (role IN ('ADMIN', 'EMPLOYEE')),
+        CHECK (role IN ('ADMIN', 'USER')),
     CONSTRAINT chk_email_verification_attempts
         CHECK (email_verification_failed_attempts >= 0)
 );

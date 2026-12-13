@@ -20,6 +20,6 @@ export interface UserResponse {
   firstName: string
   lastName: string
   email: string
-  role: 'ADMIN' | 'EMPLOYEE'
+  role: 'ADMIN' | 'USER'
   emailVerified: boolean
 }

@@ -81,7 +81,7 @@ class SecurityConfigTest {
    void acceptsActiveUsersAndRejectsDeactivatedUsersWithSameToken() throws Exception {
       User user = new User();
       user.setEmail("test@example.com");
-      user.setRole(Role.EMPLOYEE);
+      user.setRole(Role.USER);
       when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
       String token = jwt.generateAccessToken(user.getEmail(), user.getRole());
       mvc.perform(get("/api/private").header("Authorization", "Bearer " + token))
