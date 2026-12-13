@@ -1,4 +1,4 @@
-package com.secretsanta.dto;
+package com.secretsanta.dto.response;
 
 import com.secretsanta.model.enums.Role;
 
@@ -7,5 +7,6 @@ public record UserResponseDto(
    String firstName,
    String lastName,
    String email,
-   Role role
+   Role role,
+   boolean emailVerified
 ) {}
