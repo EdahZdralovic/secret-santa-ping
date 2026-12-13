@@ -11,26 +11,48 @@ import {
   generatePairs,
 } from '../services/DrawServices'
 
-import { normalizeParticipants, toCreateDrawRequest, toSaveDraftRequest, validateGroup } from '../helpers/DrawHelpers'
-import { clearGuestDraft, loadGuestDraft, storeGuestDraft, previewGuestDraw, GUEST_LIMIT } from '../helpers/GuestDraw'
+import {
+  normalizeParticipants,
+  toCreateDrawRequest,
+  toSaveDraftRequest,
+  validateGroup,
+} from '../helpers/DrawHelpers'
+import {
+  clearGuestDraft,
+  loadGuestDraft,
+  storeGuestDraft,
+  previewGuestDraw,
+  GUEST_LIMIT,
+} from '../helpers/GuestDraw'
 import { getErrorMessage } from '../helpers/ErrorHelpers'
-import type { AddParticipantRequest, DrawDetailsResponse, ExchangeFormValues, PairResponse, ParticipantFormRow } from '../types/DrawTypes'
+import type {
+  AddParticipantRequest,
+  DrawDetailsResponse,
+  ExchangeFormValues,
+  PairResponse,
+  ParticipantFormRow,
+} from '../types/DrawTypes'
 
 export default function useCreateGroup(initialData?: DrawDetailsResponse) {
   const navigate = useNavigate()
   const { user } = useAuth()
-  const [draft] = useState(() => initialData ? null : loadGuestDraft())
-  const [details, updateDetails] = useState<ExchangeFormValues>(draft?.details ?? {
-    title: initialData?.draw.title ?? '',
-    description: initialData?.draw.description ?? '',
-    exchangeDate: initialData?.draw.exchangeDate ?? '',
-    budget: initialData?.draw.budget?.toString() ?? '',
-    placeOfExchange: initialData?.draw.placeOfExchange ?? '',
-  })
-  const [participants, setParticipants] = useState<ParticipantFormRow[]>(initialData?.participants.map(p => ({ id: p.id, name: p.name, email: p.email ?? '' })) ?? draft?.participants ?? [
-    { id: 1, name: user ? `${user.firstName} ${user.lastName}` : '', email: user?.email ?? '' },
-  ])
-  const nextParticipantId = useRef(Math.max(0, ...participants.map(p => p.id)) + 1)
+  const [draft] = useState(() => (initialData ? null : loadGuestDraft()))
+  const [details, updateDetails] = useState<ExchangeFormValues>(
+    draft?.details ?? {
+      title: initialData?.draw.title ?? '',
+      description: initialData?.draw.description ?? '',
+      exchangeDate: initialData?.draw.exchangeDate ?? '',
+      budget: initialData?.draw.budget?.toString() ?? '',
+      placeOfExchange: initialData?.draw.placeOfExchange ?? '',
+    },
+  )
+  const [participants, setParticipants] = useState<ParticipantFormRow[]>(
+    initialData?.participants.map((p) => ({ id: p.id, name: p.name, email: p.email ?? '' })) ??
+      draft?.participants ?? [
+        { id: 1, name: user ? `${user.firstName} ${user.lastName}` : '', email: user?.email ?? '' },
+      ],
+  )
+  const nextParticipantId = useRef(Math.max(0, ...participants.map((p) => p.id)) + 1)
   const [preview, setPreview] = useState<ReturnType<typeof previewGuestDraw> | null>(null)
   const [guestFinished, setGuestFinished] = useState(false)
   const pending = useRef(false)
@@ -52,7 +74,8 @@ export default function useCreateGroup(initialData?: DrawDetailsResponse) {
       return
     }
     if (guestFinished) return
-    const hasInput = Object.values(details).some(Boolean) || participants.some(p => p.name || p.email)
+    const hasInput =
+      Object.values(details).some(Boolean) || participants.some((p) => p.name || p.email)
     try {
       if (hasInput) storeGuestDraft({ details, participants })
       else clearGuestDraft()
@@ -126,11 +149,15 @@ export default function useCreateGroup(initialData?: DrawDetailsResponse) {
     try {
       if (!user) {
         if (action === 'draw') {
-          const next = previewGuestDraw(participants.filter(p => p.name.trim() || p.email.trim()))
+          const next = previewGuestDraw(participants.filter((p) => p.name.trim() || p.email.trim()))
           setPreview(next)
           setPairs(next.pairs)
         } else if (preview) {
-          await finishGuestDraw(preview.id, toCreateDrawRequest(details), normalizeParticipants(preview.circle))
+          await finishGuestDraw(
+            preview.id,
+            toCreateDrawRequest(details),
+            normalizeParticipants(preview.circle),
+          )
           setGuestFinished(true)
           clearGuestDraft()
         }

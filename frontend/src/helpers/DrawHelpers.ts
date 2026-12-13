@@ -15,10 +15,12 @@ export function todayDate(): string {
 }
 
 export function normalizeParticipants(participants: ParticipantFormRow[]): AddParticipantRequest[] {
-  return participants.map((participant) => ({
-    name: participant.name.trim(),
-    email: normalizeEmail(participant.email),
-  })).filter(person => person.name || person.email)
+  return participants
+    .map((participant) => ({
+      name: participant.name.trim(),
+      email: normalizeEmail(participant.email),
+    }))
+    .filter((person) => person.name || person.email)
 }
 
 export function validateGroup(
@@ -27,7 +29,7 @@ export function validateGroup(
   requireMinimumParticipants = true,
 ): string | null {
   const uniqueEmails = new Set(participants.map((p) => p.email))
-  
+
   if (!details.title.trim()) {
     return 'Group name is required.'
   }
@@ -43,7 +45,7 @@ export function validateGroup(
   if (participants.some((p) => !p.name || !p.email)) {
     return 'All participant fields must be completed.'
   }
-  const invalidParticipant = participants.find(person => !isValidEmail(person.email))
+  const invalidParticipant = participants.find((person) => !isValidEmail(person.email))
   if (invalidParticipant) {
     return `Invalid email address for ${invalidParticipant.name}.`
   }
@@ -70,24 +72,24 @@ export function toCreateDrawRequest(details: ExchangeFormValues): CreateDrawRequ
 }
 
 export function formatExchangeDate(date: string | null): string {
-  if (!date) return "Not specified";
-  
-  return new Date(`${date}T00:00:00`).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric"
-  });
+  if (!date) return 'Not specified'
+
+  return new Date(`${date}T00:00:00`).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  })
 }
 
 export function formatBudget(budget: number | null): string {
-  if (budget === null) return "Not specified";
-  
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "EUR",
+  if (budget === null) return 'Not specified'
+
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'EUR',
     maximumFractionDigits: 2,
-    minimumFractionDigits: 0
-  }).format(budget);
+    minimumFractionDigits: 0,
+  }).format(budget)
 }
 
 export function toPairingRows(pairs: PairResponse[]): PairingRow[] {
@@ -98,6 +100,9 @@ export function toPairingRows(pairs: PairResponse[]): PairingRow[] {
   }))
 }
 
-export function toSaveDraftRequest(details: ExchangeFormValues, participants: AddParticipantRequest[]): SaveDraftRequest {
+export function toSaveDraftRequest(
+  details: ExchangeFormValues,
+  participants: AddParticipantRequest[],
+): SaveDraftRequest {
   return { ...toCreateDrawRequest(details), participants }
 }

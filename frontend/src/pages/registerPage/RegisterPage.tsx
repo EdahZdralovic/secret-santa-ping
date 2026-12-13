@@ -1,5 +1,5 @@
-import AuthLayout from "../../components/auth/AuthLayout";
-import AuthPageIntro from "../../components/auth/AuthPageIntro";
+import AuthLayout from '../../components/auth/AuthLayout'
+import AuthPageIntro from '../../components/auth/AuthPageIntro'
 import RegisterForm from '../../components/auth/RegistrationForm.tsx'
 
 export default function RegisterPage() {
@@ -11,9 +11,9 @@ export default function RegisterPage() {
           title="Create an account"
           description="Join your team and get ready for a little holiday surprise."
         />
-        
+
         <RegisterForm />
       </div>
     </AuthLayout>
-  );
+  )
 }

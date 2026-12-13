@@ -28,16 +28,18 @@ export default function GroupEditor({ initialData }: { initialData?: DrawDetails
     handleFinish,
   } = useCreateGroup(initialData)
 
-  if (guestFinished) return (
-    <>
-      <h1 className="mt-4 font-display text-4xl">Draw finished</h1>
-      <p role="status" className="mt-3">Assignment emails are on their way to your participants.</p>
-    </>
-  )
+  if (guestFinished)
+    return (
+      <>
+        <h1 className="mt-4 font-display text-4xl">Draw finished</h1>
+        <p role="status" className="mt-3">
+          Assignment emails are on their way to your participants.
+        </p>
+      </>
+    )
 
   return (
     <>
-
       <div className="mt-4 flex items-center gap-4">
         <h1 className="font-display text-4xl text-[var(--color-forest)] md:text-5xl">
           {initialData ? 'Edit group' : 'Create a group'}

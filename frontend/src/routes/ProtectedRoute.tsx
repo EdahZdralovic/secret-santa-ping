@@ -15,6 +15,6 @@ export default function ProtectedRoute() {
       </div>
     )
   }
-  
+
   return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />
 }

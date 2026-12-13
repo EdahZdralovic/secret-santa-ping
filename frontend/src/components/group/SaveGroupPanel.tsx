@@ -2,7 +2,11 @@ import { Bookmark } from 'lucide-react'
 import ReusableButton from '../button/ReusableButton'
 import { GROUP_FORM_PANEL_CLASSES } from '../../assets/constants/TailwindConstants'
 
-export default function SaveGroupPanel({ onContinue }: { onContinue: (path: '/login' | '/register') => void }) {
+export default function SaveGroupPanel({
+  onContinue,
+}: {
+  onContinue: (path: '/login' | '/register') => void
+}) {
   return (
     <section className={GROUP_FORM_PANEL_CLASSES}>
       <div className="flex items-center gap-3 text-[var(--color-forest)]">
@@ -13,8 +17,12 @@ export default function SaveGroupPanel({ onContinue }: { onContinue: (path: '/lo
         Sign in or create an account to save your group, manage participants and return to it later.
       </p>
       <div className="mt-5 grid grid-cols-2 gap-3">
-        <ReusableButton variant="secondary" fullWidth onClick={() => onContinue('/login')}>Log in</ReusableButton>
-        <ReusableButton variant="outline" fullWidth onClick={() => onContinue('/register')}>Sign up</ReusableButton>
+        <ReusableButton variant="secondary" fullWidth onClick={() => onContinue('/login')}>
+          Log in
+        </ReusableButton>
+        <ReusableButton variant="outline" fullWidth onClick={() => onContinue('/register')}>
+          Sign up
+        </ReusableButton>
       </div>
     </section>
   )

@@ -62,15 +62,22 @@ export default function ParticipantsForm({
                 required={participant.email.trim() !== ''}
                 maxLength={201}
               />
-              {currentUserEmail !== '' && participant.email.trim().toLowerCase() === currentUserEmail.toLowerCase() && (
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[var(--color-soft-green)] px-2 py-0.5 text-xs font-semibold">
-                  You
-                </span>
-              )}
+              {currentUserEmail !== '' &&
+                participant.email.trim().toLowerCase() === currentUserEmail.toLowerCase() && (
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[var(--color-soft-green)] px-2 py-0.5 text-xs font-semibold">
+                    You
+                  </span>
+                )}
             </div>
             <div className="col-start-1 sm:col-start-auto">
-              <EmailInput compact required={participant.name.trim() !== ''} label="Participant email" placeholder="name@example.com"
-                value={participant.email} onChange={value => onChange(participant.id, 'email', value)} />
+              <EmailInput
+                compact
+                required={participant.name.trim() !== ''}
+                label="Participant email"
+                placeholder="name@example.com"
+                value={participant.email}
+                onChange={(value) => onChange(participant.id, 'email', value)}
+              />
             </div>
             <button
               type="button"

@@ -1,4 +1,4 @@
-import { Gift, Plus, Sparkles } from "lucide-react";
+import { Gift, Plus, Sparkles } from 'lucide-react'
 
 import { useNavigate } from 'react-router-dom'
 import ReusableButton from '../button/ReusableButton'
@@ -6,7 +6,7 @@ import ReusableButton from '../button/ReusableButton'
 const holidayYear = new Date().getFullYear()
 
 interface WelcomeBannerProps {
-  firstName?: string;
+  firstName?: string
 }
 
 export default function WelcomeBanner({ firstName }: WelcomeBannerProps) {
@@ -21,7 +21,9 @@ export default function WelcomeBanner({ firstName }: WelcomeBannerProps) {
           {firstName ? `Hello, ${firstName}!` : 'A little holiday magic, shared.'}
         </h1>
         <p className="mt-3 text-base text-[var(--color-sand)]">
-          {firstName ? "See your exchanges and find out who you're shopping for." : 'Bring your people together for a thoughtful, easy gift exchange.'}
+          {firstName
+            ? "See your exchanges and find out who you're shopping for."
+            : 'Bring your people together for a thoughtful, easy gift exchange.'}
         </p>
         {!firstName && (
           <div className="mt-5">
@@ -31,7 +33,10 @@ export default function WelcomeBanner({ firstName }: WelcomeBannerProps) {
           </div>
         )}
       </div>
-      <div aria-hidden="true" className="relative mr-8 hidden h-40 w-40 shrink-0 items-center justify-center md:flex">
+      <div
+        aria-hidden="true"
+        className="relative mr-8 hidden h-40 w-40 shrink-0 items-center justify-center md:flex"
+      >
         <div className="absolute inset-0 rotate-12 rounded-2xl border border-dashed border-white/25 bg-white/5" />
         <div className="flex h-28 w-28 items-center justify-center rounded-full border border-white/25">
           <div className="flex h-24 w-24 items-center justify-center rounded-full border border-white/20">
@@ -42,5 +47,5 @@ export default function WelcomeBanner({ firstName }: WelcomeBannerProps) {
         <Sparkles size={30} className="absolute -right-7 bottom-5 text-[var(--color-gold)]" />
       </div>
     </section>
-  );
+  )
 }

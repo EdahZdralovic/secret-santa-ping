@@ -10,7 +10,11 @@ export default function HomePage() {
   const { user, isLoading, error, signOut } = useAuth()
 
   if (isLoading) {
-    return <p role="status" className="grid min-h-screen place-items-center">Loading…</p>
+    return (
+      <p role="status" className="grid min-h-screen place-items-center">
+        Loading…
+      </p>
+    )
   }
 
   return (
@@ -18,8 +22,12 @@ export default function HomePage() {
       {error ? (
         <div className="space-y-3">
           <p role="alert">{error}</p>
-          <button onClick={() => window.location.reload()} className="mr-4 underline">Try again</button>
-          <button onClick={signOut} className="underline">Log out</button>
+          <button onClick={() => window.location.reload()} className="mr-4 underline">
+            Try again
+          </button>
+          <button onClick={signOut} className="underline">
+            Log out
+          </button>
         </div>
       ) : (
         <>

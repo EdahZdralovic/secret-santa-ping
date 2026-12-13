@@ -67,7 +67,11 @@ export default function LoginForm() {
         </Link>
       </div>
 
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
 
       <Button type="submit" fullWidth isLoading={loading}>
         Log in →

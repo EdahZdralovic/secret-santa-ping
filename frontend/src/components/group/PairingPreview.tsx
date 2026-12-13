@@ -29,14 +29,14 @@ export default function PairingPreview({
 }: PairingPreviewProps) {
   const busy = isSaving || isFinishing || isDrawing
   const hasPairs = pairs.length > 0
-  
+
   const rows = hasPairs
     ? toPairingRows(pairs)
     : participants.map((participant) => ({
-      id: participant.id,
-      giver: participant.name || "Unnamed participant",
-      recipient: "—",
-    }))
+        id: participant.id,
+        giver: participant.name || 'Unnamed participant',
+        recipient: '—',
+      }))
 
   return (
     <section className="self-start overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
@@ -62,8 +62,11 @@ export default function PairingPreview({
 
           {hasPairs
             ? 'Select Finish to email everyone their assignment.'
-            : participants.length < 2 ? 'Add at least two participants to draw names.'
-            : canSave ? 'Save your progress or select Draw to preview the pairings.' : 'Select Draw to preview who buys for whom.'}
+            : participants.length < 2
+              ? 'Add at least two participants to draw names.'
+              : canSave
+                ? 'Save your progress or select Draw to preview the pairings.'
+                : 'Select Draw to preview who buys for whom.'}
         </p>
 
         <div className={`grid grid-cols-2 gap-3 ${canSave ? 'sm:grid-cols-3' : ''}`}>
@@ -79,7 +82,13 @@ export default function PairingPreview({
           </ReusableButton>
 
           {canSave && (
-            <ReusableButton type="button" variant="secondary" isLoading={isSaving} disabled={busy} onClick={onSave}>
+            <ReusableButton
+              type="button"
+              variant="secondary"
+              isLoading={isSaving}
+              disabled={busy}
+              onClick={onSave}
+            >
               Save
             </ReusableButton>
           )}

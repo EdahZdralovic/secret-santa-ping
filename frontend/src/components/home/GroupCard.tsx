@@ -29,7 +29,6 @@ export default function GroupCard({ group, isOwner }: GroupCardProps) {
   const statusText = isFinished ? 'Finished' : isOwner ? 'Not finished' : 'Awaiting draw'
   const action = canEdit ? 'Continue editing' : 'View group'
 
-
   const GroupIcon = isOwner ? Users : Gift
 
   const formattedDate = group.exchangeDate

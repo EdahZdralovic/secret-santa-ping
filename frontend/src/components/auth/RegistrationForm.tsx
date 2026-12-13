@@ -97,7 +97,11 @@ export default function RegisterForm() {
         onChange={setConfirmPassword}
       />
 
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
 
       <ReusableButton type="submit" fullWidth isLoading={loading}>
         Create account →

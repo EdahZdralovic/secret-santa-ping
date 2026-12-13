@@ -52,7 +52,11 @@ export async function finishDraw(drawId: number): Promise<DrawResponse> {
   return response.data
 }
 
-export async function finishGuestDraw(previewId: string, draw: CreateDrawRequest, circle: AddParticipantRequest[]) {
+export async function finishGuestDraw(
+  previewId: string,
+  draw: CreateDrawRequest,
+  circle: AddParticipantRequest[],
+) {
   await axiosInstance.post('/api/guest-draws/finish', { previewId, draw, circle })
 }
 
@@ -60,6 +64,10 @@ export async function saveDraft(request: SaveDraftRequest): Promise<DrawDetailsR
   return (await axiosInstance.post<DrawDetailsResponse>(API_ROUTES.DRAWS.SAVE_DRAFT, request)).data
 }
 
-export async function updateDraft(id: number, request: SaveDraftRequest): Promise<DrawDetailsResponse> {
-  return (await axiosInstance.put<DrawDetailsResponse>(API_ROUTES.DRAWS.UPDATE_DRAFT(id), request)).data
+export async function updateDraft(
+  id: number,
+  request: SaveDraftRequest,
+): Promise<DrawDetailsResponse> {
+  return (await axiosInstance.put<DrawDetailsResponse>(API_ROUTES.DRAWS.UPDATE_DRAFT(id), request))
+    .data
 }

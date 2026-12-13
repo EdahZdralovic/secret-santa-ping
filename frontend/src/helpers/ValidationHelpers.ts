@@ -10,5 +10,9 @@ export function isValidEmail(email: string): boolean {
 }
 
 export function isValidPassword(password: string): boolean {
-  return password.length <= 72 && new TextEncoder().encode(password).length <= 72 && PASSWORD_REGEX.test(password)
+  return (
+    password.length <= 72 &&
+    new TextEncoder().encode(password).length <= 72 &&
+    PASSWORD_REGEX.test(password)
+  )
 }

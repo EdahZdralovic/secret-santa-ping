@@ -12,9 +12,13 @@ export default function GroupDetailsPage() {
   return (
     <MainLayout fullName={`${user.firstName} ${user.lastName}`}>
       <BackToGroups />
-      {groupId && /^\d+$/.test(groupId) && Number.isSafeInteger(id) && id > 0
-        ? <GroupDetails key={`${user.id}-${id}`} id={id} />
-        : <p role="alert" className="mt-6">Group not found.</p>}
+      {groupId && /^\d+$/.test(groupId) && Number.isSafeInteger(id) && id > 0 ? (
+        <GroupDetails key={`${user.id}-${id}`} id={id} />
+      ) : (
+        <p role="alert" className="mt-6">
+          Group not found.
+        </p>
+      )}
     </MainLayout>
   )
 }

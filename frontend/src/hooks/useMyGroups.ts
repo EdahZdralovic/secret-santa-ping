@@ -10,10 +10,16 @@ export default function useMyGroups() {
   useEffect(() => {
     let active = true
     getMyGroups().then(
-      data => { if (active) setGroups(data) },
-      cause => { if (active) setError(getErrorMessage(cause, 'Could not load your groups.')) },
+      (data) => {
+        if (active) setGroups(data)
+      },
+      (cause) => {
+        if (active) setError(getErrorMessage(cause, 'Could not load your groups.'))
+      },
     )
-    return () => { active = false }
+    return () => {
+      active = false
+    }
   }, [])
 
   return { groups, error, isLoading: groups === null && !error }

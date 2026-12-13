@@ -24,7 +24,9 @@ export default function ExchangeSummary({ draw }: { draw: DrawResponse }) {
         ))}
         <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--color-border)] pt-4">
           <dt>Draw status</dt>
-          <dd className="rounded-full bg-[var(--color-soft-green)] px-3 py-1 font-semibold">{labels[draw.status]}</dd>
+          <dd className="rounded-full bg-[var(--color-soft-green)] px-3 py-1 font-semibold">
+            {labels[draw.status]}
+          </dd>
         </div>
       </dl>
     </aside>

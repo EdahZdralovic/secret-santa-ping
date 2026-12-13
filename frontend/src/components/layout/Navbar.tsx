@@ -36,10 +36,15 @@ export default function Navbar({ fullName }: NavbarProps) {
             </>
           ) : (
             <>
-              <Link to="/login" className="flex items-center gap-2 text-sm font-semibold hover:underline">
+              <Link
+                to="/login"
+                className="flex items-center gap-2 text-sm font-semibold hover:underline"
+              >
                 <UserRound size={17} /> Log in
               </Link>
-              <Link to="/register" className="text-sm text-[var(--color-sage)] hover:underline">Sign up</Link>
+              <Link to="/register" className="text-sm text-[var(--color-sage)] hover:underline">
+                Sign up
+              </Link>
             </>
           )}
         </div>
