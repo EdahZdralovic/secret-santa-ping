@@ -1,5 +1,9 @@
 # Secret Santa
 
+[Live application](https://secret-santa-ping.vercel.app/) · [Figma design](https://www.figma.com/proto/UXHW2DbjMr3ikJTSUFDzW3/Untitled?node-id=0-1&t=UvNLOUlI5LOhzaob-1) · [Database ER diagram](https://dbdiagram.io/d/6b192250f9ccd17002684595)
+
+The React frontend is deployed on Vercel and the Spring Boot API on Railway. The application is guaranteed to be available through **10 January 2027**. It will likely go offline after that date.
+
 ## Run locally
 
 Install JDK 21, Node.js 22.12 or later, npm and PostgreSQL. The repository includes the Maven Wrapper.
@@ -38,34 +42,15 @@ npm run dev
 
 Open [localhost:5173](http://localhost:5173). Vite forwards requests under `/api` to `http://localhost:8080` during development.
 
-## Hosted application
-
-[secret-santa-ping.vercel.app](https://secret-santa-ping.vercel.app/) is guaranteed to be available through **10 January 2027**. After that date, availability is no longer guaranteed and the deployment will likely be taken offline.
-
 ## Configuration
 
 Spring Boot reads [application.properties](backend/src/main/resources/application.properties) and imports `backend/.env` when started from the repository root or the backend directory. Use one `KEY=value` per line without quotes or `export`. Environment variables override file values. Keep credentials in the local file or deployment settings. Commit only placeholders to `.env.example`.
 
-| Backend variable | Purpose |
-| --- | --- |
-| `DB_URL` | PostgreSQL JDBC URL, for example `jdbc:postgresql://localhost:5432/secret_santa`. |
-| `DB_USERNAME` | PostgreSQL role with permission to connect and create tables in the target schema. |
-| `DB_PASSWORD` | Password for that role. |
-| `JWT_SECRET` | Private HMAC key used to sign and verify access tokens. Use a random key of at least 32 bytes. |
-| `JWT_EXPIRATION` | Access token lifetime in milliseconds. The example uses `3600000` for one hour. |
-| `RESEND_API_KEY` | Resend API key with permission to send email. |
-| `RESEND_FROM_EMAIL` | Sender address on the verified domain, for example `noreply@example.com`. |
-| `FRONTEND_URL` | Browser origin allowed by Spring Security CORS and base URL for links in emails. Use `http://localhost:5173` locally. |
-| `EMAIL_VERIFICATION_EXPIRATION_MINUTES` | Verification code lifetime in minutes. Defaults to `10`. |
+See [backend/.env.example](backend/.env.example) for the required settings. The database URL must start with `jdbc:postgresql://`. Set `JWT_EXPIRATION` in milliseconds and `EMAIL_VERIFICATION_EXPIRATION_MINUTES` in minutes.
 
 The frontend reads `VITE_API_BASE_URL` from `frontend/.env` or the build environment. Leave it unset locally to use the Vite proxy. To call the API directly, set it to `http://localhost:8080`. The frontend already includes `/api` in its request paths.
 
-For the hosted deployment, set these values on the respective services. Rebuild the frontend after changing its API URL because Vite embeds it during the build.
-
-| Service | Variable | Value |
-| --- | --- | --- |
-| Vercel | `VITE_API_BASE_URL` | `https://secret-santa-ping-production.up.railway.app` |
-| Railway | `FRONTEND_URL` | `https://secret-santa-ping.vercel.app` |
+On Vercel, set `VITE_API_BASE_URL` to the Railway API origin and rebuild the frontend. On Railway, set `FRONTEND_URL` to the Vercel origin for CORS and email links.
 
 ## Email delivery
 
@@ -93,68 +78,7 @@ Organizers can save a draft, generate pairings and finish the exchange. The API 
 
 ## Database
 
-The diagram shows the four application tables defined in [V1__initial_db_schema.sql](backend/src/main/resources/db/migration/V1__initial_db_schema.sql).
-
-```mermaid
-erDiagram
-    users ||--o{ secret_santa_draw : creates
-    users |o--o{ secret_santa_draw : generates
-    users |o--o{ secret_santa_participant : "has linked entries"
-    secret_santa_draw ||--o{ secret_santa_participant : includes
-    secret_santa_draw ||--o{ secret_santa_pair : contains
-    secret_santa_participant ||--o| secret_santa_pair : gives
-    secret_santa_participant ||--o| secret_santa_pair : receives
-
-    users {
-        bigint id PK
-        varchar first_name
-        varchar last_name
-        varchar email UK
-        varchar password_hash
-        varchar role
-        boolean is_active
-        boolean is_email_verified
-        varchar email_verification_code_hash
-        timestamptz email_verification_expires_at
-        timestamptz email_verification_requested_at
-        integer email_verification_failed_attempts
-        timestamptz email_verification_locked_until
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
-    secret_santa_draw {
-        bigint id PK
-        varchar title
-        text description
-        real budget
-        date exchange_date
-        varchar place_of_exchange
-        bigint created_by_id FK
-        bigint generated_by_id FK
-        timestamptz generated_at
-        timestamptz finished_at
-        timestamptz created_at
-        timestamptz updated_at
-    }
-
-    secret_santa_participant {
-        bigint id PK
-        bigint draw_id FK
-        bigint user_id FK
-        varchar name
-        varchar email
-        timestamptz created_at
-    }
-
-    secret_santa_pair {
-        bigint id PK
-        bigint draw_id FK
-        bigint giver_participant_id FK
-        bigint receiver_participant_id FK
-        timestamptz created_at
-    }
-```
+[V1__initial_db_schema.sql](backend/src/main/resources/db/migration/V1__initial_db_schema.sql) defines the four tables for users, draws, participants and pairs.
 
 A participant can join by email before creating an account, so `user_id` is nullable. Each email and each linked user can appear only once per draw. Composite foreign keys keep both participants in the same draw. Each participant can give and receive at most once per draw, and self-pairing is prohibited.
 

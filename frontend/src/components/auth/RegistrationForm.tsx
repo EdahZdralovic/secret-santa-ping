@@ -56,7 +56,6 @@ export default function RegisterForm() {
       try {
         await signIn({ email: normalizeEmail(email), password })
       } catch {
-        // Registration succeeded; allow login recovery without submitting it again.
         navigate('/login', {
           replace: true,
           state: { verifyEmail: true, registrationComplete: true },

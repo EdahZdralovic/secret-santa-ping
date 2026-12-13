@@ -53,7 +53,6 @@ public class EmailVerificationService {
       user.setEmailVerificationCodeHash(passwordEncoder.encode(code));
       user.setEmailVerificationExpiresAt(now.plus(expirationMinutes, ChronoUnit.MINUTES));
       user.setEmailVerificationRequestedAt(now);
-      // Do not reset failed attempts on resend; it must not bypass the guess limit.
       userRepository.save(user);
       eventPublisher.publishEvent(new VerificationEmailEvent(user.getEmail(), code, expirationMinutes));
    }

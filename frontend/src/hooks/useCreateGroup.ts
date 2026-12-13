@@ -79,9 +79,7 @@ export default function useCreateGroup(initialData?: DrawDetailsResponse) {
     try {
       if (hasInput) storeGuestDraft({ details, participants })
       else clearGuestDraft()
-    } catch {
-      // Private browsing may disable storage. Drawing and emailing still work.
-    }
+    } catch {}
   }, [user, draft, details, participants, guestFinished])
 
   const invalidatePreview = () => {

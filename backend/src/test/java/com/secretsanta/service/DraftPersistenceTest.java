@@ -27,7 +27,6 @@ class DraftPersistenceTest {
    @Autowired EntityManager entities;
 
    private void reopen() {
-      // Each editor request loads the persisted entities in a fresh persistence context.
       entities.flush();
       entities.clear();
    }

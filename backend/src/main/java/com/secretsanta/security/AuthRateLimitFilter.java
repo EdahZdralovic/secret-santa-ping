@@ -46,7 +46,6 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
    @Override
    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws ServletException, IOException {
-      // Use the connection address; untrusted forwarding headers must not bypass the limit.
       long retryAfter = reserveAttempt(request.getRemoteAddr());
       if (retryAfter > 0) {
          response.setStatus(429);
