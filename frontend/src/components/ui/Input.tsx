@@ -10,9 +10,10 @@ interface InputProps {
   error?: string;
   onBlur?: () => void;
   compact?: boolean;
+  required?: boolean;
 }
 
-export default function Input({ label, type = "text", placeholder, value, onChange, error, onBlur, compact }: InputProps) {
+export default function Input({ label, type = "text", placeholder, value, onChange, error, onBlur, compact, required = false }: InputProps) {
   const id = useId();
   return (
     <div className="w-full space-y-2">
@@ -23,7 +24,7 @@ export default function Input({ label, type = "text", placeholder, value, onChan
       <input
         id={id}
         onBlur={onBlur}
-        required={type === 'email'}
+        required={required}
         aria-invalid={!!error}
         aria-describedby={error ? id + '-error' : undefined}
         type={type}

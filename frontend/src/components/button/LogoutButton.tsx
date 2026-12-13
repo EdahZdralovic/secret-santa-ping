@@ -7,12 +7,12 @@ export default function LogoutButton() {
   const { signOut } = useAuth()
   const handleLogout = () => {
     signOut()
-    navigate('/login', { replace: true })
+    navigate('/', { replace: true })
   }
 
   return (
     <ReusableButton variant="outline" onClick={handleLogout}>
-      Logout
+      Log out
     </ReusableButton>
   )
 }

@@ -6,7 +6,7 @@ export default function ExchangeSummary({ draw }: { draw: DrawResponse }) {
   const date = draw.exchangeDate ? new Date(draw.exchangeDate + 'T00:00:00') : null
   const rows = [
     ['Exchange date', date?.toLocaleString('en-US', { dateStyle: 'long' }) || 'Date not set'],
-    ['Gift budget', draw.budget === null ? 'No budget set' : `$${draw.budget} per person`],
+    ['Gift budget', draw.budget === null ? 'No budget set' : `€${draw.budget} per person`],
     ['Participants', String(draw.participantCount)],
     ['Hosted by', draw.isOrganizer ? `You (${draw.organizerName})` : draw.organizerName],
   ]

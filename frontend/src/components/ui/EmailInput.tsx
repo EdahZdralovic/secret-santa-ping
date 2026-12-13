@@ -8,16 +8,17 @@ interface EmailInputProps {
   onChange: (value: string) => void
   label?: string
   placeholder?: string
+  required?: boolean
   compact?: boolean
 }
 
 export default function EmailInput({
-  value, onChange, label = 'Email address', placeholder = 'you@example.com', compact,
+  value, onChange, label = 'Email address', placeholder = 'you@example.com', compact, required = true,
 }: EmailInputProps) {
   const [touched, setTouched] = useState(false)
   return (
     <Input label={label} type="email" placeholder={placeholder} value={value} onChange={onChange}
-      onBlur={() => setTouched(true)} compact={compact}
-      error={touched && !isValidEmail(value) ? INVALID_EMAIL : undefined} />
+      onBlur={() => setTouched(true)} compact={compact} required={required}
+      error={touched && (required || value.trim() !== '') && !isValidEmail(value) ? INVALID_EMAIL : undefined} />
   )
 }

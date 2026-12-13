@@ -7,6 +7,8 @@ export const API_ROUTES = {
     RESEND_VERIFICATION: '/api/auth/resend-verification',
   },
   DRAWS: {
+    SAVE_DRAFT: '/api/draws/draft',
+    UPDATE_DRAFT: (id: number) => `/api/draws/${id}/draft`,
     BASE: '/api/draws',
     DETAILS: (drawId: number) => `/api/draws/${drawId}`,
     PARTICIPANTS: (drawId: number) => `/api/draws/${drawId}/participants`,

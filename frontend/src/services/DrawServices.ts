@@ -4,6 +4,7 @@ import { API_ROUTES } from '../assets/constants/ApiConstants'
 import type {
   AddParticipantRequest,
   CreateDrawRequest,
+  SaveDraftRequest,
   DrawDetailsResponse,
   DrawResponse,
   MyGroupsResponse,
@@ -49,4 +50,16 @@ export async function generatePairs(drawId: number): Promise<PairResponse[]> {
 export async function finishDraw(drawId: number): Promise<DrawResponse> {
   const response = await axiosInstance.post<DrawResponse>(API_ROUTES.DRAWS.FINISH(drawId))
   return response.data
+}
+
+export async function finishGuestDraw(previewId: string, draw: CreateDrawRequest, circle: AddParticipantRequest[]) {
+  await axiosInstance.post('/api/guest-draws/finish', { previewId, draw, circle })
+}
+
+export async function saveDraft(request: SaveDraftRequest): Promise<DrawDetailsResponse> {
+  return (await axiosInstance.post<DrawDetailsResponse>(API_ROUTES.DRAWS.SAVE_DRAFT, request)).data
+}
+
+export async function updateDraft(id: number, request: SaveDraftRequest): Promise<DrawDetailsResponse> {
+  return (await axiosInstance.put<DrawDetailsResponse>(API_ROUTES.DRAWS.UPDATE_DRAFT(id), request)).data
 }

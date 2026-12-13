@@ -27,6 +27,10 @@ export interface CreateDrawRequest {
   placeOfExchange: string | null;
 }
 
+export interface SaveDraftRequest extends CreateDrawRequest {
+  participants: AddParticipantRequest[];
+}
+
 export interface AddParticipantRequest {
   name: string;
   email: string;
@@ -56,6 +60,7 @@ export interface DrawDetailsResponse {
 }
 
 export interface ExchangeFormValues {
+  description?: string;
   title: string;
   exchangeDate: string;
   budget: string;

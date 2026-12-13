@@ -2,6 +2,7 @@ import { isValidEmail, normalizeEmail } from './ValidationHelpers'
 import type {
   AddParticipantRequest,
   CreateDrawRequest,
+  SaveDraftRequest,
   ExchangeFormValues,
   PairingRow,
   PairResponse,
@@ -17,12 +18,13 @@ export function normalizeParticipants(participants: ParticipantFormRow[]): AddPa
   return participants.map((participant) => ({
     name: participant.name.trim(),
     email: normalizeEmail(participant.email),
-  }))
+  })).filter(person => person.name || person.email)
 }
 
 export function validateGroup(
   details: ExchangeFormValues,
   participants: AddParticipantRequest[],
+  requireMinimumParticipants = true,
 ): string | null {
   const uniqueEmails = new Set(participants.map((p) => p.email))
   
@@ -35,7 +37,7 @@ export function validateGroup(
   if (details.placeOfExchange.trim().length > 255) {
     return 'Exchange location must not exceed 255 characters.'
   }
-  if (participants.length < 2) {
+  if (requireMinimumParticipants && participants.length < 2) {
     return 'At least two participants are required.'
   }
   if (participants.some((p) => !p.name || !p.email)) {
@@ -60,7 +62,7 @@ export function validateGroup(
 export function toCreateDrawRequest(details: ExchangeFormValues): CreateDrawRequest {
   return {
     title: details.title.trim(),
-    description: null,
+    description: details.description || null,
     exchangeDate: details.exchangeDate || null,
     budget: details.budget === '' ? null : Number(details.budget),
     placeOfExchange: details.placeOfExchange.trim() || null,
@@ -94,4 +96,8 @@ export function toPairingRows(pairs: PairResponse[]): PairingRow[] {
     giver: pair.giverName,
     recipient: pair.receiverName,
   }))
+}
+
+export function toSaveDraftRequest(details: ExchangeFormValues, participants: AddParticipantRequest[]): SaveDraftRequest {
+  return { ...toCreateDrawRequest(details), participants }
 }

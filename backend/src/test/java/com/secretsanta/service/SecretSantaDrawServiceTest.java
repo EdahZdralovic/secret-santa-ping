@@ -143,7 +143,10 @@ class SecretSantaDrawServiceTest {
       when(participants.findAllByDraw_Id(10L)).thenReturn(List.of(giver, receiver));
 
       var draftDetails = service.getDrawDetails(10L, "member@example.com");
-      assertThat(draftDetails.participants()).isEmpty();
+      assertThat(draftDetails.participants()).hasSize(2)
+         .extracting(person -> person.name())
+         .containsExactly("Guest 11", "Guest 12");
+      assertThat(draftDetails.participants()).allSatisfy(person -> assertThat(person.email()).isNull());
       assertThat(draftDetails.myRecipient()).isNull();
       assertThat(draftDetails.pairs()).isEmpty();
       verifyNoInteractions(pairs);
@@ -153,11 +156,12 @@ class SecretSantaDrawServiceTest {
       var pair = new SecretSantaPair();
       pair.setGiver(giver);
       pair.setReceiver(receiver);
-      when(pairs.findByDraw_IdAndGiver_User_Id(10L, 2L)).thenReturn(Optional.of(pair));
+      when(pairs.findByDraw_IdAndGiver_Id(10L, 11L)).thenReturn(Optional.of(pair));
       var details = service.getDrawDetails(10L, "member@example.com");
       assertThat(details.myRecipient().id()).isEqualTo(12L);
       assertThat(details.myRecipient().email()).isNull();
-      assertThat(details.participants()).isEmpty();
+      assertThat(details.participants()).hasSize(2)
+         .allSatisfy(person -> assertThat(person.email()).isNull());
       assertThat(details.pairs()).isEmpty();
       verify(pairs, never()).findAllByDraw_Id(any());
    }

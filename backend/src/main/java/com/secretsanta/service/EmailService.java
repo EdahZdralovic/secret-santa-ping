@@ -12,6 +12,9 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import com.secretsanta.dto.request.GuestDrawRequest;
+import com.secretsanta.util.ValidationUtils;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -99,6 +102,45 @@ public class EmailService{
          secretSantaAssignment(event, frontendUrl),
          null
       );
+   }
+
+   public void sendGuestAssignments(GuestDrawRequest request) {
+      var messages = new ArrayList<Map<String, Object>>();
+      var circle = request.circle();
+      var draw = request.draw();
+      for (int i = 0; i < circle.size(); i++) {
+         var giver = circle.get(i);
+         var recipient = circle.get((i + 1) % circle.size());
+         var text = new StringBuilder()
+            .append("Your Secret Santa recipient for ").append(draw.title().trim())
+            .append(" is ").append(recipient.name().trim()).append(".\n");
+         if (draw.exchangeDate() != null) text.append("\nExchange date: ").append(draw.exchangeDate());
+         if (draw.placeOfExchange() != null) text.append("\nLocation: ").append(draw.placeOfExchange());
+         if (draw.budget() != null) text.append("\nGift budget: €").append(draw.budget());
+         var event = new SecretSantaAssignmentEvent(
+            0L,
+            ValidationUtils.normalizeEmail(giver.email()),
+            giver.name().trim(),
+            recipient.name().trim(),
+            draw.title().trim(),
+            draw.description(),
+            "Group organizer",
+            draw.budget(),
+            draw.exchangeDate(),
+            draw.placeOfExchange()
+         );
+         messages.add(Map.of(
+            "from", "Secret Santa <" + fromEmail + ">",
+            "to", List.of(ValidationUtils.normalizeEmail(giver.email())),
+            "subject", "Your Secret Santa assignment is ready!",
+            "html", secretSantaAssignment(event, frontendUrl),
+            "text", text.toString()
+         ));
+      }
+      restClient.post().uri("/emails/batch")
+         .header("Idempotency-Key", "guest-draw/" + request.previewId())
+         .contentType(MediaType.APPLICATION_JSON).body(messages)
+         .retrieve().toBodilessEntity();
    }
 
    private void sendEmail(

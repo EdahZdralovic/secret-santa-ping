@@ -48,7 +48,7 @@ export default function ExchangeDetails({ values, onChange, disabled }: Exchange
         <label className={GROUP_FORM_LABEL_CLASSES}>
           Gift budget per person
           <div className="relative mt-2">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-normal">$</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-normal">€</span>
 
             <input
               className={`${GROUP_FORM_INPUT_CLASSES} pl-7 pr-12`}
@@ -60,7 +60,7 @@ export default function ExchangeDetails({ values, onChange, disabled }: Exchange
               onChange={(e) => onChange({ ...values, budget: e.target.value })}
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-normal">
-              USD
+              EUR
             </span>
           </div>
         </label>
