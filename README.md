@@ -1,6 +1,10 @@
 # Secret Santa
 
-[Live application](https://secret-santa-ping.vercel.app/) · [Figma design](https://www.figma.com/proto/UXHW2DbjMr3ikJTSUFDzW3/Untitled?node-id=0-1&t=UvNLOUlI5LOhzaob-1) · [Database ER diagram](https://dbdiagram.io/d/6b192250f9ccd17002684595)
+## Important links
+
+[Live application](https://secret-santa-ping.vercel.app/) · App is guaranteed to be live until 10. January 2027.
+[Figma design](https://www.figma.com/proto/UXHW2DbjMr3ikJTSUFDzW3/Untitled?node-id=0-1&t=UvNLOUlI5LOhzaob-1) ·
+[Database ER diagram](https://dbdiagram.io/d/6b192250f9ccd17002684595)
 
 The React frontend is deployed on Vercel and the Spring Boot API on Railway. The application is guaranteed to be available through **10 January 2027**. It will likely go offline after that date.
 
