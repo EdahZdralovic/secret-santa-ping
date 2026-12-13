@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { resendVerificationEmail, verifyEmail } from '../services/AuthServices'
 import { getErrorMessage } from '../helpers/ErrorHelpers'
-import { getLoginDestination, isVerificationCode } from '../helpers/EmailVerificationHelpers'
+import { isVerificationCode } from '../helpers/EmailVerificationHelpers'
 
 export default function useEmailVerification() {
   const pending = useRef(false)
@@ -46,7 +46,7 @@ export default function useEmailVerification() {
     }
     return runRequest(async () => {
       await verifyEmail(code)
-      window.location.replace(getLoginDestination(false))
+      window.location.replace('/')
     }, 'Email verification failed. Please try again.')
   }
 
