@@ -9,7 +9,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
+import com.secretsanta.dto.request.*;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.hamcrest.Matchers.containsString;
@@ -26,6 +29,28 @@ class EmailServiceTest {
       server = MockRestServiceServer.bindTo(builder).build();
       service = new EmailService("test-key", "santa@example.com", "https://santa.example.com/");
       ReflectionTestUtils.setField(service, "restClient", builder.build());
+   }
+
+   @Test
+   void guestBatchUsesThePreviewOrderAndOneAddressPerMessage() {
+      var request = new GuestDrawRequest(UUID.randomUUID(), new CreateDrawRequest("Winter", null, null, null, null),
+         List.of(new AddParticipantRequest("Alice", "ALICE@example.com"), new AddParticipantRequest("Bob", "bob@example.com")));
+      request.validate();
+      server.expect(requestTo("https://api.resend.com/emails/batch"))
+         .andExpect(header("Idempotency-Key", "guest-draw/" + request.previewId()))
+         .andExpect(jsonPath("$.length()").value(2))
+         .andExpect(jsonPath("$[0].to.length()").value(1))
+         .andExpect(jsonPath("$[0].to[0]").value("alice@example.com"))
+         .andExpect(jsonPath("$[0].text").value(containsString("is Bob.")))
+         .andExpect(jsonPath("$[0].html").value(containsString("Bob")))
+         .andExpect(jsonPath("$[0].html").value(containsString("https://santa.example.com/login")))
+         .andExpect(jsonPath("$[1].to[0]").value("bob@example.com"))
+         .andExpect(jsonPath("$[1].text").value(containsString("is Alice.")))
+         .andExpect(jsonPath("$[1].html").value(containsString("Alice")))
+         .andExpect(jsonPath("$[1].html").value(containsString("https://santa.example.com/login")))
+         .andRespond(withSuccess());
+      service.sendGuestAssignments(request);
+      server.verify();
    }
 
    @Test

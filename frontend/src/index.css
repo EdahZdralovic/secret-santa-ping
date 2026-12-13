@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 :root {
-    --font-display: "Playfair Display", serif;
+    --font-display: "Lora Regular", serif;
     --font-body: "Inter", sans-serif;
 
     --color-sage: #52655B;

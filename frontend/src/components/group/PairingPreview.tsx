@@ -10,6 +10,9 @@ interface PairingPreviewProps {
   participants: ParticipantFormRow[]
   pairs: PairResponse[]
   isDrawing: boolean
+  isSaving: boolean
+  canSave: boolean
+  onSave: () => void
   isFinishing: boolean
   onFinish: () => void
 }
@@ -19,8 +22,12 @@ export default function PairingPreview({
   pairs,
   isDrawing,
   isFinishing,
+  isSaving,
+  canSave,
+  onSave,
   onFinish,
 }: PairingPreviewProps) {
+  const busy = isSaving || isFinishing || isDrawing
   const hasPairs = pairs.length > 0
   
   const rows = hasPairs
@@ -54,26 +61,33 @@ export default function PairingPreview({
           <Lock size={15} className="shrink-0" />
 
           {hasPairs
-            ? 'Select Finish to publish the assignments.'
-            : 'Select Draw to preview who buys for whom.'}
+            ? 'Select Finish to email everyone their assignment.'
+            : participants.length < 2 ? 'Add at least two participants to draw names.'
+            : canSave ? 'Save your progress or select Draw to preview the pairings.' : 'Select Draw to preview who buys for whom.'}
         </p>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className={`grid grid-cols-2 gap-3 ${canSave ? 'sm:grid-cols-3' : ''}`}>
           <ReusableButton
             type="submit"
             variant="outline"
             fullWidth
             isLoading={isDrawing}
-            disabled={isFinishing || participants.length < 2}
+            disabled={busy || participants.length < 2}
           >
             <Shuffle size={16} />
-            {hasPairs ? 'Draw again' : 'Draw'}
+            {'Draw'}
           </ReusableButton>
 
+          {canSave && (
+            <ReusableButton type="button" variant="secondary" isLoading={isSaving} disabled={busy} onClick={onSave}>
+              Save
+            </ReusableButton>
+          )}
           <ReusableButton
+            className={canSave ? 'col-span-2 sm:col-span-1' : ''}
             type="button"
             fullWidth
-            disabled={!hasPairs || isDrawing}
+            disabled={!hasPairs || busy}
             isLoading={isFinishing}
             onClick={onFinish}
           >

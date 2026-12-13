@@ -6,7 +6,7 @@ import { MAIN_CONTAINER_CLASSES } from '../../assets/constants/TailwindConstants
 
 interface MainLayoutProps {
   children: ReactNode;
-  fullName: string;
+  fullName?: string;
 }
 
 export default function MainLayout({ children, fullName }: MainLayoutProps) {

@@ -18,6 +18,10 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.secretsanta.security.AuthRateLimitFilter;
+import java.time.Clock;
+import java.time.Duration;
+import java.util.Set;
 import java.util.List;
 
 @Configuration
@@ -51,6 +55,7 @@ public class SecurityConfig{
          .authorizeHttpRequests(auth -> auth
             .requestMatchers(
                HttpMethod.POST,
+               "/api/guest-draws/finish",
                "/api/auth/register",
                "/api/auth/login"
             ).permitAll()
@@ -72,6 +77,8 @@ public class SecurityConfig{
             )
          )
 
+         .addFilterBefore(new AuthRateLimitFilter(Clock.systemUTC(), 3, Duration.ofHours(1),
+            Set.of("/api/guest-draws/finish")), UsernamePasswordAuthenticationFilter.class)
          .addFilterBefore(
             jwtFilter,
             UsernamePasswordAuthenticationFilter.class

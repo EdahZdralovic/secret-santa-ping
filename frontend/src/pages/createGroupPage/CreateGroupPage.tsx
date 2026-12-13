@@ -1,80 +1,15 @@
+import { useAuth } from '../../context/AuthContext'
+import MainLayout from '../../components/layout/MainLayout'
 import BackToGroups from '../../components/group/BackToGroups'
-import useCreateGroup from '../../hooks/useCreateGroup.ts'
-import MainLayout from '../../components/layout/MainLayout.tsx'
-import ExchangeDetails from '../../components/group/ExchangeDetails.tsx'
-import ParticipantsForm from '../../components/group/ParticipantsForm.tsx'
-import PairingPreview from '../../components/group/PairingPreview.tsx'
+import GroupEditor from '../../components/group/GroupEditor'
 
 export default function CreateGroupPage() {
-  const {
-    user,
-    details,
-    setDetails,
-    participants,
-    pairs,
-    error,
-    isDrawing,
-    isFinishing,
-    hasPairs,
-    isDisabled,
-    handleAddParticipant,
-    handleRemoveParticipant,
-    handleParticipantChange,
-    handleDraw,
-    handleFinish,
-  } = useCreateGroup()
-
-  if (!user) return null
-
+  const { user, isLoading, error } = useAuth()
+  if (isLoading) return <p role="status">Loading…</p>
   return (
-    <MainLayout fullName={`${user.firstName} ${user.lastName}`}>
+    <MainLayout fullName={user ? `${user.firstName} ${user.lastName}` : undefined}>
       <BackToGroups />
-
-      <div className="mt-4 flex items-center gap-4">
-        <h1 className="font-display text-4xl text-[var(--color-forest)] md:text-5xl">
-          Create a group
-        </h1>
-        <span
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold text-[var(--color-forest)] ${hasPairs ? 'bg-[var(--color-soft-green)]' : 'bg-[var(--color-soft-gold)]'}`}
-        >
-          {hasPairs ? 'Names drawn' : 'Draft'}
-        </span>
-      </div>
-
-      <p className="mt-3 text-[var(--color-text-secondary)]">
-        Name your group, add members by name and email, then draw names.
-      </p>
-      {error && (
-        <p
-          role="alert"
-          className="mt-5 rounded-lg bg-[var(--color-soft-red)] p-4 text-sm text-[var(--color-action)]"
-        >
-          {error}
-        </p>
-      )}
-      <form
-        onSubmit={handleDraw}
-        className="mt-7 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1.45fr_1fr]"
-      >
-        <div className="min-w-0 space-y-5">
-          <ExchangeDetails values={details} onChange={setDetails} disabled={isDisabled} />
-          <ParticipantsForm
-            participants={participants}
-            currentUserEmail={user.email}
-            onAdd={handleAddParticipant}
-            onRemove={handleRemoveParticipant}
-            onChange={handleParticipantChange}
-            disabled={isDisabled}
-          />
-        </div>
-        <PairingPreview
-          participants={participants}
-          pairs={pairs}
-          isDrawing={isDrawing}
-          isFinishing={isFinishing}
-          onFinish={handleFinish}
-        />
-      </form>
+      {error ? <p role="alert">{error}</p> : <GroupEditor key={user?.id ?? 'guest'} />}
     </MainLayout>
   )
 }

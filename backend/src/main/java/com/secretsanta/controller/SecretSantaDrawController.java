@@ -2,6 +2,7 @@ package com.secretsanta.controller;
 
 import com.secretsanta.dto.request.AddParticipantRequest;
 import com.secretsanta.dto.request.CreateDrawRequest;
+import com.secretsanta.dto.request.SaveDraftRequest;
 import com.secretsanta.dto.response.*;
 import com.secretsanta.service.SecretSantaDrawService;
 
@@ -19,6 +20,16 @@ import java.util.List;
 public class SecretSantaDrawController {
 
    private final SecretSantaDrawService drawService;
+
+   @PostMapping("/draft")
+   public ResponseEntity<DrawDetailsResponse> saveDraft(@RequestBody SaveDraftRequest request, Authentication auth) {
+      return ResponseEntity.status(HttpStatus.CREATED).body(drawService.saveDraft(request, auth.getName()));
+   }
+
+   @PutMapping("/{drawId}/draft")
+   public DrawDetailsResponse updateDraft(@PathVariable Long drawId, @RequestBody SaveDraftRequest request, Authentication auth) {
+      return drawService.updateDraft(drawId, request, auth.getName());
+   }
 
    @PostMapping
    public ResponseEntity<DrawResponse> createDraw(

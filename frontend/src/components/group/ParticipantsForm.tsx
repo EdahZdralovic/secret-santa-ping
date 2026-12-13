@@ -53,23 +53,23 @@ export default function ParticipantsForm({
           >
             <div className="relative col-start-1">
               <input
-                className={`${GROUP_FORM_INPUT_CLASSES} ${participant.email.trim().toLowerCase() === currentUserEmail.toLowerCase() ? 'pr-14' : ''}`}
+                className={`${GROUP_FORM_INPUT_CLASSES} ${currentUserEmail !== '' && participant.email.trim().toLowerCase() === currentUserEmail.toLowerCase() ? 'pr-14' : ''}`}
                 type="text"
                 aria-label="Participant name"
                 placeholder="Full name"
                 value={participant.name}
                 onChange={(e) => onChange(participant.id, 'name', e.target.value)}
-                required
+                required={participant.email.trim() !== ''}
                 maxLength={201}
               />
-              {participant.email.trim().toLowerCase() === currentUserEmail.toLowerCase() && (
+              {currentUserEmail !== '' && participant.email.trim().toLowerCase() === currentUserEmail.toLowerCase() && (
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-[var(--color-soft-green)] px-2 py-0.5 text-xs font-semibold">
                   You
                 </span>
               )}
             </div>
             <div className="col-start-1 sm:col-start-auto">
-              <EmailInput compact label="Participant email" placeholder="name@example.com"
+              <EmailInput compact required={participant.name.trim() !== ''} label="Participant email" placeholder="name@example.com"
                 value={participant.email} onChange={value => onChange(participant.id, 'email', value)} />
             </div>
             <button

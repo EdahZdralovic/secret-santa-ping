@@ -1,4 +1,4 @@
-import { CalendarDays, Check, Gift, Users } from 'lucide-react'
+import { ArrowRight, CalendarDays, Check, Gift, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import type { DrawResponse } from '../../types/DrawTypes'
@@ -15,8 +15,6 @@ import {
   GROUP_METADATA_CLASSES,
 } from '../../assets/constants/TailwindConstants'
 
-import { MEMBER_STATUS_LABELS, OWNER_STATUS_LABELS } from '../../assets/constants/StringConstants'
-
 interface GroupCardProps {
   group: DrawResponse
   isOwner: boolean
@@ -27,8 +25,10 @@ export default function GroupCard({ group, isOwner }: GroupCardProps) {
   const cardClasses = isOwner ? GROUP_CARD_OWNER_CLASSES : GROUP_CARD_MEMBER_CLASSES
   const iconClasses = isOwner ? GROUP_ICON_OWNER_CLASSES : GROUP_ICON_MEMBER_CLASSES
   const badgeClasses = isOwner ? GROUP_BADGE_OWNER_CLASSES : GROUP_BADGE_MEMBER_CLASSES
-  const statusLabels = isOwner ? OWNER_STATUS_LABELS : MEMBER_STATUS_LABELS
-  const statusText = statusLabels[group.status]
+  const canEdit = isOwner && !isFinished
+  const statusText = isFinished ? 'Finished' : isOwner ? 'Not finished' : 'Awaiting draw'
+  const action = canEdit ? 'Continue editing' : 'View group'
+
 
   const GroupIcon = isOwner ? Users : Gift
 
@@ -65,7 +65,7 @@ export default function GroupCard({ group, isOwner }: GroupCardProps) {
           <Users size={16} />
           {group.participantCount} people
         </span>
-        <span>{group.budget !== null ? `$${group.budget} budget` : 'No budget set'}</span>
+        <span>{group.budget !== null ? `€${group.budget} budget` : 'No budget set'}</span>
       </div>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
         <span
@@ -75,11 +75,11 @@ export default function GroupCard({ group, isOwner }: GroupCardProps) {
           {statusText}
         </span>
         <Link
-          to={`/groups/${group.id}`}
-          aria-label={`Open ${group.title}`}
+          to={`/groups/${group.id}${canEdit ? '/edit' : ''}`}
+          aria-label={`${action}: ${group.title}`}
           className="text-sm font-semibold text-[var(--color-action)] after:absolute after:inset-0 after:rounded-2xl hover:underline"
         >
-          {isOwner ? 'Manage group' : isFinished ? 'View my recipient' : 'View group'}
+          {action} <ArrowRight size={16} className="inline" aria-hidden="true" />
         </Link>
       </div>
     </article>

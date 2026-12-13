@@ -15,9 +15,9 @@ public interface SecretSantaPairRepository
 
    List<SecretSantaPair> findAllByDraw_Id(Long drawId);
 
-   Optional<SecretSantaPair> findByDraw_IdAndGiver_User_Id(
+   Optional<SecretSantaPair> findByDraw_IdAndGiver_Id(
       Long drawId,
-      Long userId
+      Long participantId
    );
 
    long countByDraw_Id(Long drawId);

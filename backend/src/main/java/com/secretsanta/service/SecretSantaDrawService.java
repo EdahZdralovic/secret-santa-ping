@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import static com.secretsanta.util.ValidationUtils.normalizeEmail;
 
 import static com.secretsanta.mapper.DrawMapper.*;
@@ -40,23 +42,78 @@ public class SecretSantaDrawService {
    @Transactional
    public DrawResponse createDraw(CreateDrawRequest request, String email) {
 
-      validateDraw(request);
-
       User user = getCurrentUser(email);
-
       SecretSantaDraw draw = new SecretSantaDraw();
+      updateExchangeDetails(draw, request);
+      draw.setCreatedBy(user);
 
+      SecretSantaDraw saved = drawRepository.save(draw);
+
+      return toDrawResponse(saved, user, List.of());
+   }
+
+   private void updateExchangeDetails(SecretSantaDraw draw, CreateDrawRequest request) {
+      validateDraw(request);
       draw.setTitle(request.title().trim());
       draw.setDescription(request.description());
       draw.setBudget(request.budget());
       draw.setExchangeDate(request.exchangeDate());
       draw.setPlaceOfExchange(request.placeOfExchange() == null || request.placeOfExchange().isBlank()
          ? null : request.placeOfExchange().trim());
-      draw.setCreatedBy(user);
+   }
 
-      SecretSantaDraw saved = drawRepository.save(draw);
+   private Map<String, AddParticipantRequest> validatedParticipants(SaveDraftRequest request) {
+      if (request == null || request.participants() == null) {
+         throw new InvalidRequestException("A participant list is required");
+      }
+      var requested = new LinkedHashMap<String, AddParticipantRequest>();
+      for (var person : request.participants()) {
+         validateParticipant(person);
+         if (requested.put(normalizeEmail(person.email()), person) != null) {
+            throw new InvalidRequestException(PARTICIPANT_ALREADY_EXISTS);
+         }
+      }
+      return requested;
+   }
 
-      return toDrawResponse(saved, user, List.of());
+   @Transactional
+   public DrawDetailsResponse saveDraft(SaveDraftRequest request, String email) {
+      var requested = validatedParticipants(request);
+      var organizer = getCurrentUser(email);
+      var draw = new SecretSantaDraw();
+      updateExchangeDetails(draw, request.toCreateDrawRequest());
+      draw.setCreatedBy(organizer);
+      draw = drawRepository.save(draw);
+      for (var entry : requested.entrySet()) {
+         saveParticipant(draw, entry.getValue(), entry.getKey());
+      }
+      return getDrawDetails(draw.getId(), email);
+   }
+
+   @Transactional
+   public DrawDetailsResponse updateDraft(Long drawId, SaveDraftRequest request, String email) {
+      var draw = getOwnedDraw(drawId, getCurrentUser(email));
+      ensureNotFinished(draw);
+      var requested = validatedParticipants(request);
+      updateExchangeDetails(draw, request.toCreateDrawRequest());
+      var existing = participantRepository.findAllByDraw_Id(drawId);
+      boolean rosterChanged = existing.size() != requested.size() || existing.stream().anyMatch(person -> {
+         var match = requested.get(normalizeEmail(person.getEmail()));
+         return match == null || !person.getName().equals(match.name().trim());
+      });
+      if (rosterChanged) {
+         resetGeneratedPairs(draw);
+         for (var person : existing) {
+            var match = requested.remove(normalizeEmail(person.getEmail()));
+            if (match == null) participantRepository.delete(person);
+            else person.setName(match.name().trim());
+         }
+         participantRepository.flush();
+         for (var entry : requested.entrySet()) {
+            saveParticipant(draw, entry.getValue(), entry.getKey());
+         }
+      }
+      return getDrawDetails(drawId, email);
    }
 
    @Transactional
@@ -81,6 +138,10 @@ public class SecretSantaDrawService {
 
       resetGeneratedPairs(draw);
 
+      return toParticipantResponse(saveParticipant(draw, request, participantEmail), true);
+   }
+
+   private SecretSantaParticipant saveParticipant(SecretSantaDraw draw, AddParticipantRequest request, String participantEmail) {
       User existingUser = userRepository.findByEmail(participantEmail)
          .filter(User::isEmailVerified)
          .orElse(null);
@@ -92,9 +153,7 @@ public class SecretSantaDrawService {
       participant.setEmail(participantEmail);
       participant.setUser(existingUser);
 
-      SecretSantaParticipant saved = participantRepository.save(participant);
-
-      return toParticipantResponse(saved, true);
+      return participantRepository.save(participant);
    }
 
    @Transactional
@@ -248,9 +307,9 @@ public class SecretSantaDrawService {
          throw new ForbiddenOperationException(DRAW_ACCESS_DENIED);
       }
 
-      List<ParticipantResponse> participantResponses = organizer ? participants.stream()
-         .map(participant -> toParticipantResponse(participant, true))
-         .toList() : List.of();
+      List<ParticipantResponse> participantResponses = participants.stream()
+         .map(participant -> toParticipantResponse(participant, organizer))
+         .toList();
 
       List<PairResponse> pairs = List.of();
       ParticipantResponse myRecipient = null;
@@ -264,10 +323,13 @@ public class SecretSantaDrawService {
 
       if (member && getDrawStatus(draw) == DrawStatus.FINISHED) {
 
-         myRecipient = pairRepository
-            .findByDraw_IdAndGiver_User_Id(drawId, user.getId())
-            .map(pair -> toParticipantResponse(pair.getReceiver(), false))
-            .orElse(null);
+         if (currentParticipantId != null) {
+            myRecipient = pairRepository
+               .findByDraw_IdAndGiver_Id(drawId, currentParticipantId)
+               .filter(pair -> !pair.getReceiver().getId().equals(currentParticipantId))
+               .map(pair -> toParticipantResponse(pair.getReceiver(), false))
+               .orElse(null);
+         }
       }
 
       return new DrawDetailsResponse(

@@ -11,16 +11,23 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 public class AuthRateLimitFilter extends OncePerRequestFilter {
 
    private static final int MAX_CLIENTS = 10_000;
    private final Map<String, AttemptWindow> attempts = new HashMap<>();
+   private final Set<String> paths;
    private final Clock clock;
    private final int maxAttempts;
    private final Duration window;
 
    public AuthRateLimitFilter(Clock clock, int maxAttempts, Duration window) {
+      this(clock, maxAttempts, window, Set.of("/api/auth/login", "/api/auth/register"));
+   }
+
+   public AuthRateLimitFilter(Clock clock, int maxAttempts, Duration window, Set<String> paths) {
+      this.paths = Set.copyOf(paths);
       if (maxAttempts < 1 || window.isZero() || window.isNegative()) {
          throw new IllegalArgumentException("Rate limit settings must be positive");
       }
@@ -33,7 +40,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
    protected boolean shouldNotFilter(HttpServletRequest request) {
       String path = request.getServletPath();
       return !"POST".equals(request.getMethod()) ||
-         !("/api/auth/login".equals(path) || "/api/auth/register".equals(path));
+         !paths.contains(path);
    }
 
    @Override
@@ -45,7 +52,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
          response.setStatus(429);
          response.setHeader("Retry-After", Long.toString(retryAfter));
          response.setContentType("application/problem+json");
-         response.getWriter().write("{\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"Too many authentication attempts. Try again later.\"}");
+         response.getWriter().write("{\"title\":\"Too Many Requests\",\"status\":429,\"detail\":\"Too many requests. Try again later.\"}");
          return;
       }
       chain.doFilter(request, response);
